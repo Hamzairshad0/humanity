@@ -1,0 +1,6 @@
+{
+  "name": "humanity-first-usa",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "preview": "node preview.mjs" }
+}
