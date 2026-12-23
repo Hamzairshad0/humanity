@@ -94,17 +94,22 @@ const shareTo = async (to, text, btn) => {
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (b) shareTo(b.dataset.to, b.closest('[data-share]').dataset.text, b); });
 
-// Cause picker: one photo panel is always open
-$$('[data-picker]').forEach((root) => {
-  const panels = $$('.panel', root);
-  panels.forEach((p) => $('button', p).addEventListener('click', () => panels.forEach((q) => { const on = q === p; q.classList.toggle('on', on); $('button', q).setAttribute('aria-expanded', on); $('.pin', q).inert = !on; })));
+// Tabs (timeline and map); on the map, pins and lines follow the open place
+$$('[data-tabs]').forEach((root) => {
+  const tabs = $$('[role=tab]', root), panels = $$('[role=tabpanel]', root), marks = $$('[data-k]', root);
+  const go = (i, focus) => {
+    const k = (i + tabs.length) % tabs.length;
+    tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === k); t.tabIndex = n === k ? 0 : -1; panels[n].hidden = n !== k; });
+    marks.forEach((m) => m.classList.toggle('on', +m.dataset.k === k)); if (focus) tabs[k].focus();
+  };
+  tabs.forEach((t, i) => { t.addEventListener('click', () => go(i)); t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1, true); if (e.key === 'ArrowLeft') go(i - 1, true); }); });
+  marks.forEach((m) => m.addEventListener('click', () => go(+m.dataset.k)));
 });
 
-// Timeline tabs
-$$('[data-years]').forEach((root) => {
-  const tabs = $$('[role=tab]', root), panels = $$('[role=tabpanel]', root);
-  const go = (i, focus) => { const k = (i + tabs.length) % tabs.length; tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === k); t.tabIndex = n === k ? 0 : -1; panels[n].hidden = n !== k; }); if (focus) tabs[k].focus(); };
-  tabs.forEach((t, i) => { t.addEventListener('click', () => go(i)); t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1, true); if (e.key === 'ArrowLeft') go(i - 1, true); }); });
+// Lines fly out from Virginia the first time the map is seen
+$$('[data-lands] .map').forEach((m) => {
+  if (still || !('IntersectionObserver' in window)) return m.classList.add('seen');
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { m.classList.add('seen'); io.disconnect(); } }, { threshold: .3 }).observe(m);
 });
 
 // Event countdown; past events remove themselves
