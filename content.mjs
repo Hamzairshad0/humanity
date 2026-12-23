@@ -100,12 +100,3 @@ export const places = [
   { name: 'Bosnia', at: [44, 18], side: 'left', photo: 'pantry', big: 'Since 1995', text: 'Humanity First International began here, helping people caught in the war.', to: 'disaster-relief' },
   { name: 'Ukraine', at: [49, 32], side: 'top', photo: 'packing', big: '100,000 meals', text: 'and more than 30,000 hygiene kits for people fleeing the war.', to: 'disaster-relief' },
 ];
-
-export const timeline = [
-  { year: '1995', photo: 'boxes', title: 'It starts with Bosnia', text: 'Humanity First International is founded to help people caught in the war.' },
-  { year: '2004', photo: 'pumpKids', title: 'Humanity First USA begins', text: 'We are established as a 501(c)(3) nonprofit in the United States.' },
-  { year: '2010', photo: 'rubble', title: 'The Haiti earthquake', text: 'We support 700 orphans across five orphanages.' },
-  { year: '2022', photo: 'packing', title: 'War in Ukraine', text: 'People fleeing the war receive 100,000 meals, more than 30,000 hygiene kits and 880 SIM cards.' },
-  { year: '2024', photo: 'pantry', title: '240,000 meals in Texas', text: 'About 1,300 volunteers keep our Dallas Fort Worth site running through the year.' },
-  { year: '2026', photo: 'doctor', title: 'A free clinic in Virginia', text: '321 patients receive no-cost medical, dental and vision care over one weekend.' },
-];

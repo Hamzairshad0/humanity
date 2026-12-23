@@ -94,7 +94,7 @@ const shareTo = async (to, text, btn) => {
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (b) shareTo(b.dataset.to, b.closest('[data-share]').dataset.text, b); });
 
-// Tabs (timeline and map); on the map, pins and lines follow the open place
+// Map tabs: pins and lines follow the open place
 $$('[data-tabs]').forEach((root) => {
   const tabs = $$('[role=tab]', root), panels = $$('[role=tabpanel]', root), marks = $$('[data-k]', root);
   const go = (i, focus) => {
@@ -110,6 +110,20 @@ $$('[data-tabs]').forEach((root) => {
 $$('[data-lands] .map').forEach((m) => {
   if (still || !('IntersectionObserver' in window)) return m.classList.add('seen');
   new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { m.classList.add('seen'); io.disconnect(); } }, { threshold: .3 }).observe(m);
+});
+
+// Sight slider: drag anywhere on the photo, or use the arrow keys
+$$('[data-sight] .view').forEach((v) => {
+  const range = $('input', v), set = (n) => { range.value = n; v.style.setProperty('--x', range.value + '%'); range.setAttribute('aria-valuetext', range.value + '% clouded'); };
+  const move = (e) => { const b = v.getBoundingClientRect(); set((e.clientX - b.left) / b.width * 100); };
+  let down = false;
+  v.addEventListener('pointerdown', (e) => { if (e.button) return; down = true; v.classList.add('drag'); v.setPointerCapture(e.pointerId); move(e); });
+  v.addEventListener('pointermove', (e) => { if (down) move(e); });
+  for (const t of ['pointerup', 'pointercancel']) v.addEventListener(t, () => { down = false; v.classList.remove('drag'); });
+  range.addEventListener('input', () => set(range.value)); set(range.value);
+  // Starts fully clouded and clears halfway when first seen
+  if (still || !('IntersectionObserver' in window)) return;
+  set(100); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); if (+range.value === 100) set(48); } }, { threshold: .6 }).observe(v);
 });
 
 // Event countdown; past events remove themselves
