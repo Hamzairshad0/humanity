@@ -112,18 +112,20 @@ $$('[data-lands] .map').forEach((m) => {
   new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { m.classList.add('seen'); io.disconnect(); } }, { threshold: .3 }).observe(m);
 });
 
-// Sight slider: drag anywhere on the photo, or use the arrow keys
-$$('[data-sight] .view').forEach((v) => {
-  const range = $('input', v), set = (n) => { range.value = n; v.style.setProperty('--x', range.value + '%'); range.setAttribute('aria-valuetext', range.value + '% clouded'); };
-  const move = (e) => { const b = v.getBoundingClientRect(); set((e.clientX - b.left) / b.width * 100); };
-  let down = false;
-  v.addEventListener('pointerdown', (e) => { if (e.button) return; down = true; v.classList.add('drag'); v.setPointerCapture(e.pointerId); move(e); });
-  v.addEventListener('pointermove', (e) => { if (down) move(e); });
-  for (const t of ['pointerup', 'pointercancel']) v.addEventListener(t, () => { down = false; v.classList.remove('drag'); });
-  range.addEventListener('input', () => set(range.value)); set(range.value);
-  // Starts fully clouded and clears halfway when first seen
-  if (still || !('IntersectionObserver' in window)) return;
-  set(100); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); if (+range.value === 100) set(48); } }, { threshold: .6 }).observe(v);
+// Photo gallery: rows drift until paused; a photo opens full size
+$$('[data-gallery]').forEach((root) => {
+  const box = $('dialog', root), pic = $('img', box), cap = $('p', box), link = $('a', box), hold = $('.hold', root), items = $$('.shot:not([aria-hidden])', root).sort((p, q) => p.dataset.n - q.dataset.n);
+  let now = 0;
+  const show = (n) => {
+    now = (n + items.length) % items.length; const d = items[now].dataset;
+    pic.style.backgroundImage = `url(${$('img', items[now]).currentSrc})`; pic.src = d.full; pic.alt = d.text; cap.textContent = d.text; link.textContent = d.program; link.href = d.toProgram;
+  };
+  root.addEventListener('click', (e) => { const s = e.target.closest('.shot'); if (s) { show(+s.dataset.n); box.showModal(); } });
+  $('.bp', box).addEventListener('click', () => show(now - 1)); $('.bn', box).addEventListener('click', () => show(now + 1)); $('.bx', box).addEventListener('click', () => box.close());
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(now - 1); if (e.key === 'ArrowRight') show(now + 1); });
+  hold.addEventListener('click', () => { const p = root.classList.toggle('held'); hold.setAttribute('aria-pressed', p); hold.textContent = p ? 'Play' : 'Pause'; });
+  if ('IntersectionObserver' in window) new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); $$('.shot img', root).forEach((i) => { i.loading = 'eager'; }); } }, { rootMargin: '600px' }).observe(root);
 });
 
 // Event countdown; past events remove themselves

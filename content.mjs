@@ -100,3 +100,11 @@ export const places = [
   { name: 'Bosnia', at: [44, 18], side: 'left', photo: 'pantry', big: 'Since 1995', text: 'Humanity First International began here, helping people caught in the war.', to: 'disaster-relief' },
   { name: 'Ukraine', at: [49, 32], side: 'top', photo: 'packing', big: '100,000 meals', text: 'and more than 30,000 hygiene kits for people fleeing the war.', to: 'disaster-relief' },
 ];
+
+// Homepage photo gallery: [photo, caption, program]. The first six are the top row
+export const gallery = [
+  ['smile', 'A wave for the camera', 'knowledge-for-life'], ['pumpField', 'Filling pots at a hand pump', 'water-for-life'], ['volunteers', 'Volunteers sorting fruit and cans', 'food-security'],
+  ['teacher', 'A lesson at the blackboard', 'knowledge-for-life'], ['floodKids', 'Wading home through a flooded street', 'disaster-relief'], ['dentist', 'A dental check at a clinic', 'global-health'],
+  ['crowd', 'Laughing with neighbors', 'water-for-life'], ['eye', 'An eye exam before surgery', 'gift-of-sight'], ['window', 'Classmates at the school window', 'knowledge-for-life'],
+  ['pantry', 'Packing grocery bags', 'food-security'], ['waterWalk', 'The long walk to fetch water', 'water-for-life'], ['doctor', 'A doctor with a patient', 'global-health'],
+];
