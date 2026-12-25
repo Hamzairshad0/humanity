@@ -89,22 +89,3 @@ export const faq = [
   ['Can I give by check or phone?', 'Yes. Make checks out to “Humanity First USA” and mail them to 4221 Walney Rd, Suite #202, Chantilly, VA 20151, or call 877-994-3872.'],
   ['Do I need medical training to volunteer?', 'No. Pantries, tutoring, fundraising and disaster response all need people. Roles outside disaster response ask for at least three months.'],
 ];
-
-// Map pins. at: [latitude, longitude], side: where the label sits
-export const places = [
-  { name: 'Virginia', at: [38.9, -77], side: 'right', photo: 'dentist', big: '321 patients', text: 'came to our free weekend clinic in Chantilly in April 2026.', to: 'global-health' },
-  { name: 'Texas', at: [32.8, -97], side: 'left', photo: 'boxes', big: '240,000 meals', text: 'went out from our Dallas Fort Worth food site in 2024.', to: 'food-security' },
-  { name: 'Mexico', at: [16.7, -92.6], side: 'left', photo: 'doctor', big: 'January 3–9, 2027', text: 'Gift of Health medical mission in San Cristóbal de las Casas.', to: 'global-health' },
-  { name: 'Haiti', at: [18.9, -72.3], side: 'right', photo: 'rubble', big: '700 orphans', text: 'supported across five orphanages after the earthquake.', to: 'orphan-care' },
-  { name: 'Venezuela', at: [8, -66], side: 'right', photo: 'rubble2', big: 'July 2026', text: 'Our team assessed what people needed after the earthquake.', to: 'disaster-relief' },
-  { name: 'Bosnia', at: [44, 18], side: 'left', photo: 'pantry', big: 'Since 1995', text: 'Humanity First International began here, helping people caught in the war.', to: 'disaster-relief' },
-  { name: 'Ukraine', at: [49, 32], side: 'top', photo: 'packing', big: '100,000 meals', text: 'and more than 30,000 hygiene kits for people fleeing the war.', to: 'disaster-relief' },
-];
-
-// Homepage photo gallery: [photo, caption, program]. The first six are the top row
-export const gallery = [
-  ['smile', 'A wave for the camera', 'knowledge-for-life'], ['pumpField', 'Filling pots at a hand pump', 'water-for-life'], ['volunteers', 'Volunteers sorting fruit and cans', 'food-security'],
-  ['teacher', 'A lesson at the blackboard', 'knowledge-for-life'], ['floodKids', 'Wading home through a flooded street', 'disaster-relief'], ['dentist', 'A dental check at a clinic', 'global-health'],
-  ['crowd', 'Laughing with neighbors', 'water-for-life'], ['eye', 'An eye exam before surgery', 'gift-of-sight'], ['window', 'Classmates at the school window', 'knowledge-for-life'],
-  ['pantry', 'Packing grocery bags', 'food-security'], ['waterWalk', 'The long walk to fetch water', 'water-for-life'], ['doctor', 'A doctor with a patient', 'global-health'],
-];

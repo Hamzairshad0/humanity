@@ -3,6 +3,7 @@
 - `npm run build` writes the site to `public/`; `npm run preview` serves it at http://localhost:4180
 - Text, numbers, slides, stories, photos and the donation link: `content.mjs`
 - Real photos: put them in `src/img/` and set the path in the `photo` list, e.g. `pumpKids: '/img/pump.jpg'`. When all are replaced, empty `photoNote` to remove the footer notice.
+- The first design (navy and yellow) is kept on the `design-1` branch
 - Vercel: import the repo; `vercel.json` already has the build settings
 
 ## Confirm before launch

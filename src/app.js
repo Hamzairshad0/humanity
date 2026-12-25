@@ -1,7 +1,6 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const money = (v) => '$' + v.toLocaleString('en-US');
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 // Mobile menu
 const menu = $('.menu'), nav = $('#nav');
@@ -9,136 +8,109 @@ const setMenu = (open) => { nav.classList.toggle('open', open); menu.setAttribut
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
 
-// Hero slider: autoplay, arrows, tabs, swipe, keyboard, pause
+// Hero slider: autoplay, arrows, dots, swipe, pause
 $$('[data-slider]').forEach((root) => {
-  const slides = $$('.slide', root), tabs = $$('[data-go]', root), pauseBtn = $('[data-pause]', root), DELAY = 6500;
-  let now = 0, paused = still, held = false, elapsed = 0, last = performance.now(), x0 = null;
+  const slides = $$('.slide', root), dots = $$('[data-go]', root), pause = $('[data-pause]', root);
+  let now = 0, paused = still, held = false, timer, x0 = null;
+  const wait = () => { clearTimeout(timer); if (!paused && !held && !document.hidden) timer = setTimeout(() => go(now + 1), 6500); };
   const go = (i) => {
-    now = (i + slides.length) % slides.length; elapsed = 0;
+    root.classList.add('moved');
+    now = (i + slides.length) % slides.length;
     slides.forEach((s, k) => { s.classList.toggle('on', k === now); s.inert = k !== now; });
-    tabs.forEach((t, k) => { k === now ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'); t.firstChild.style.transform = 'scaleX(0)'; });
+    dots.forEach((d, k) => k === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
+    wait();
   };
-  const setPaused = (p) => { paused = p; root.classList.toggle('paused', p); pauseBtn.setAttribute('aria-label', p ? 'Play slides' : 'Pause slides'); };
-  const tick = () => {
-    const t = performance.now();
-    if (!paused && !held && !document.hidden) { elapsed += Math.min(t - last, 1500); if (elapsed >= DELAY) go(now + 1); }
-    last = t; tabs[now].firstChild.style.transform = `scaleX(${paused ? 1 : elapsed / DELAY})`;
-  };
-  tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+  const label = () => { pause.textContent = paused ? 'Play' : 'Pause'; };
   $('[data-prev]', root).addEventListener('click', () => go(now - 1));
   $('[data-next]', root).addEventListener('click', () => go(now + 1));
-  pauseBtn.addEventListener('click', () => setPaused(!paused));
-  root.addEventListener('focusin', (e) => { held = e.target.matches(':focus-visible'); }); root.addEventListener('focusout', () => { held = false; });
-  root.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(now - 1); if (e.key === 'ArrowRight') go(now + 1); });
-  root.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-  root.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) go(now + (d < 0 ? 1 : -1)); });
-  setPaused(paused); setInterval(tick, 50);
-  addEventListener('load', () => $$('.slide>img', root).forEach((i) => { i.loading = 'eager'; }));
+  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+  pause.addEventListener('click', () => { paused = !paused; label(); wait(); });
+  root.addEventListener('focusin', (e) => { held = e.target.matches(':focus-visible'); wait(); });
+  root.addEventListener('focusout', () => { held = false; wait(); });
+  root.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) go(now + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+  addEventListener('pointercancel', () => { x0 = null; });
+  root.addEventListener('dragstart', (e) => e.preventDefault());
+  document.addEventListener('visibilitychange', wait);
+  label(); wait();
 });
 
-// Gift picker
-$$('[data-give]').forEach((card) => {
-  const box = $('.amounts', card), means = $('.means', card), go = $('a.btn', card);
-  let freq = 'monthly';
-  const pick = (amount, text) => {
-    $$('button', box).forEach((b) => b.setAttribute('aria-pressed', b.value === String(amount)));
-    const label = money(amount) + (freq === 'monthly' ? ' a month' : '');
-    means.replaceChildren(el('strong', { textContent: label }), ' ' + text + '.'); go.textContent = 'Donate ' + label;
+// Sideways card rows
+$$('[data-rail]').forEach((root) => {
+  const rail = $('.rail', root), prev = $('[data-prev]', root), next = $('[data-next]', root);
+  const step = (d) => rail.scrollBy({ left: d * (rail.children[1].offsetLeft - rail.children[0].offsetLeft), behavior: still ? 'auto' : 'smooth' });
+  const ends = () => { prev.disabled = rail.scrollLeft < 8; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
+  prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
+  rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
+});
+
+// Gift picker: photo and sentence follow the amount
+$$('[data-give]').forEach((root) => {
+  const box = $('.amounts', root), means = $('.means', root), pic = $('.gpic img', root), link = $('.gform .btn', root);
+  let freq = 'monthly', want = '';
+  pic.removeAttribute('srcset'); pic.style.backgroundImage = '';
+  const pick = (v, text) => {
+    $$('button', box).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === String(v)));
+    means.textContent = `${money(v)}${freq === 'monthly' ? ' a month' : ''} ${text}`;
+    link.textContent = `Donate ${money(v)}${freq === 'monthly' ? ' a month' : ''}`;
+    const url = want = HF.photos[v], load = new Image();
+    load.onload = () => { if (want !== url) return; pic.classList.add('out'); setTimeout(() => { if (want === url) { pic.src = url; pic.classList.remove('out'); } }, still ? 0 : 300); };
+    load.src = url;
   };
   const draw = () => {
-    box.replaceChildren(...HF.gifts[freq].map(([a, t]) => el('button', { type: 'button', value: a, textContent: money(a), onclick: () => pick(a, t) })));
-    pick(...HF.gifts[freq][freq === 'monthly' ? 2 : 1]);
+    box.replaceChildren(...HF.gifts[freq].map(([v, text]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = money(v); b.addEventListener('click', () => pick(v, text)); return b; }));
+    pick(...HF.gifts[freq].find(([v]) => v === (freq === 'monthly' ? 40 : 150)));
   };
-  $$('[data-freq]', card).forEach((b) => b.addEventListener('click', () => { freq = b.dataset.freq; $$('[data-freq]', card).forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); }));
+  $$('[data-freq]', root).forEach((b) => b.addEventListener('click', () => { freq = b.dataset.freq; $$('[data-freq]', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); }));
   draw();
 });
 
-// Impact calculator, using the prices published by the charity
-$$('[data-calc]').forEach((root) => {
-  const steps = [25, 40, 100, 150, 300, 500, 1000, 1500, 2400], range = $('input', root), out = $('output', root), list = $('ul', root), go = $('a.btn', root);
-  const items = [[40, 'month of food for a family', 'months of food for a family'], [150, 'cataract surgery', 'cataract surgeries'], [25, 'month of vocational training', 'months of vocational training'], [30, 'month towards an orphan’s education', 'months towards an orphan’s education'], [2400, 'hand pump refurbished', 'hand pumps refurbished']];
-  const draw = () => {
-    const a = steps[range.value]; out.textContent = money(a); go.textContent = 'Donate ' + money(a);
-    range.setAttribute('aria-valuetext', money(a)); range.style.setProperty('--p', range.value / (steps.length - 1) * 100 + '%');
-    list.replaceChildren(...items.map(([cost, one, many]) => { const k = Math.floor(a / cost); return el('li', { className: k ? '' : 'off' }, el('strong', { textContent: k || Math.round(a / cost * 100) + '%' }), k ? (k === 1 ? one : many) : `of one ${one}`); }));
+// Numbers count up and blocks rise when they come into view
+if (!still) {
+  const run = (e) => {
+    const end = +e.dataset.count, t0 = performance.now();
+    const tick = (t) => { const k = Math.min(1, Math.max(0, t - t0) / 1600); e.textContent = Math.round(end * (1 - (1 - k) ** 4)).toLocaleString('en-US') + e.dataset.suffix; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   };
-  range.addEventListener('input', draw); draw();
-});
-
-// Numbers count up the first time they are seen
-if (!still && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((es) => es.forEach(({ isIntersecting, target: t }) => {
-    if (!isIntersecting) return; io.unobserve(t);
-    const end = +t.dataset.count, t0 = performance.now(), finish = () => { t.textContent = end.toLocaleString('en-US') + t.dataset.suffix; };
-    const step = (now) => { const p = Math.min((now - t0) / 1400, 1); if (p === 1) return finish(); t.textContent = Math.round(end * (1 - (1 - p) ** 3)).toLocaleString('en-US'); requestAnimationFrame(step); };
-    requestAnimationFrame(step); setTimeout(finish, 1700);
-  }), { threshold: .4 });
-  $$('[data-count]').forEach((t) => io.observe(t));
+  const seen = new IntersectionObserver((list) => list.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    seen.unobserve(target);
+    target.dataset.count ? run(target) : target.classList.remove('wait');
+  }), { rootMargin: '0px 0px -8% 0px' });
+  $$('[data-count]').forEach((e) => seen.observe(e));
+  $$('.rv').forEach((e) => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('wait'); seen.observe(e); } });
 }
 
-// Stories: filter and scroll
-$$('[data-stories]').forEach((root) => {
-  const rail = $('.rail', root), cards = $$('.story', root);
-  $$('[data-filter]', root).forEach((b) => b.addEventListener('click', () => {
-    $$('[data-filter]', root).forEach((x) => x.setAttribute('aria-pressed', x === b));
-    cards.forEach((c) => { c.hidden = b.dataset.filter !== 'All' && c.dataset.tag !== b.dataset.filter; }); rail?.scrollTo({ left: 0 });
-  }));
-  if (rail) for (const [s, d] of [['[data-prev]', -1], ['[data-next]', 1]]) $(s, root).addEventListener('click', () => rail.scrollBy({ left: d * rail.clientWidth * .7, behavior: still ? 'auto' : 'smooth' }));
-});
+// Story filter
+$$('[data-stories]').forEach((root) => $$('[data-filter]', root).forEach((b) => b.addEventListener('click', () => {
+  $$('[data-filter]', root).forEach((x) => x.setAttribute('aria-pressed', x === b));
+  $$('[data-tag]', root).forEach((s) => { s.hidden = b.dataset.filter !== 'All' && s.dataset.tag !== b.dataset.filter; });
+})));
 
-// Sharing
-const shareTo = async (to, text, btn) => {
-  const url = location.origin + location.pathname, u = encodeURIComponent(url), t = encodeURIComponent(text);
-  if (to === 'copy') { try { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; } catch { btn.textContent = 'Couldn’t copy'; } setTimeout(() => { btn.textContent = 'Copy link'; }, 2500); return; }
-  open({ whatsapp: `https://wa.me/?text=${t}%20${u}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`, x: `https://twitter.com/intent/tweet?text=${t}&url=${u}` }[to], '_blank', 'noopener');
-};
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (b) shareTo(b.dataset.to, b.closest('[data-share]').dataset.text, b); });
-
-// Map tabs: pins and lines follow the open place
-$$('[data-tabs]').forEach((root) => {
-  const tabs = $$('[role=tab]', root), panels = $$('[role=tabpanel]', root), marks = $$('[data-k]', root);
-  const go = (i, focus) => {
-    const k = (i + tabs.length) % tabs.length;
-    tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === k); t.tabIndex = n === k ? 0 : -1; panels[n].hidden = n !== k; });
-    marks.forEach((m) => m.classList.toggle('on', +m.dataset.k === k)); if (focus) tabs[k].focus();
+// Mission countdown; the block goes away once the mission is over
+$$('[data-event]').forEach((root) => {
+  const start = new Date(`${root.dataset.start}T00:00`), end = new Date(`${root.dataset.end}T00:00`), clock = $('.clock', root), out = $$('strong', clock);
+  if (Date.now() >= end) { root.hidden = true; return; }
+  const tick = () => {
+    const s = Math.floor((start - Date.now()) / 1000);
+    if (s <= 0) { clock.hidden = true; clearInterval(id); return; }
+    [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((v, i) => { out[i].textContent = v; });
   };
-  tabs.forEach((t, i) => { t.addEventListener('click', () => go(i)); t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1, true); if (e.key === 'ArrowLeft') go(i - 1, true); }); });
-  marks.forEach((m) => m.addEventListener('click', () => go(+m.dataset.k)));
+  const id = setInterval(tick, 1000); tick();
 });
 
-// Lines fly out from Virginia the first time the map is seen
-$$('[data-lands] .map').forEach((m) => {
-  if (still || !('IntersectionObserver' in window)) return m.classList.add('seen');
-  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { m.classList.add('seen'); io.disconnect(); } }, { threshold: .3 }).observe(m);
-});
+// Share links
+$$('[data-share]').forEach((root) => root.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-to]'); if (!b) return;
+  const url = location.href, text = root.dataset.text, q = encodeURIComponent;
+  if (b.dataset.to === 'copy') { try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; } setTimeout(() => { b.textContent = 'Copy link'; }, 2000); return; }
+  open({ whatsapp: `https://wa.me/?text=${q(`${text} ${url}`)}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${q(url)}`, x: `https://twitter.com/intent/tweet?text=${q(text)}&url=${q(url)}` }[b.dataset.to], '_blank', 'noopener');
+}));
 
-// Photo gallery: rows drift until paused; a photo opens full size
-$$('[data-gallery]').forEach((root) => {
-  const box = $('dialog', root), pic = $('img', box), cap = $('p', box), link = $('a', box), hold = $('.hold', root), items = $$('.shot:not([aria-hidden])', root).sort((p, q) => p.dataset.n - q.dataset.n);
-  let now = 0;
-  const show = (n) => {
-    now = (n + items.length) % items.length; const d = items[now].dataset;
-    pic.style.backgroundImage = `url(${$('img', items[now]).currentSrc})`; pic.src = d.full; pic.alt = d.text; cap.textContent = d.text; link.textContent = d.program; link.href = d.toProgram;
-  };
-  root.addEventListener('click', (e) => { const s = e.target.closest('.shot'); if (s) { show(+s.dataset.n); box.showModal(); } });
-  $('.bp', box).addEventListener('click', () => show(now - 1)); $('.bn', box).addEventListener('click', () => show(now + 1)); $('.bx', box).addEventListener('click', () => box.close());
-  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
-  box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(now - 1); if (e.key === 'ArrowRight') show(now + 1); });
-  hold.addEventListener('click', () => { const p = root.classList.toggle('held'); hold.setAttribute('aria-pressed', p); hold.textContent = p ? 'Play' : 'Pause'; });
-  if ('IntersectionObserver' in window) new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); $$('.shot img', root).forEach((i) => { i.loading = 'eager'; }); } }, { rootMargin: '600px' }).observe(root);
-});
-
-// Event countdown; past events remove themselves
-$$('[data-event]').forEach((s) => {
-  const day = (d) => new Date(d + 'T00:00:00'), days = Math.ceil((day(s.dataset.start) - new Date()) / 864e5);
-  if (day(s.dataset.end) <= new Date()) return s.remove();
-  $('.left', s).textContent = days > 1 ? `Starts in ${days} days` : days === 1 ? 'Starts tomorrow' : 'Happening now';
-});
-
-// No server yet: forms open a pre-filled email. Swap for a form endpoint when one exists.
-$$('[data-mail]').forEach((f) => f.addEventListener('submit', (e) => {
+// Forms open a ready-written email
+$$('[data-mail]').forEach((form) => form.addEventListener('submit', (e) => {
   e.preventDefault();
-  const body = [...new FormData(f)].filter(([, v]) => v).map(([k, v]) => k + ': ' + v).join('\n');
-  location.href = 'mailto:info@humanityfirstusa.org?subject=' + encodeURIComponent(f.dataset.subject) + '&body=' + encodeURIComponent(body);
-  $('[role=status]', f).textContent = 'Your email app should now be open. If it isn’t, write to info@humanityfirstusa.org.';
+  const body = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
+  location.href = `mailto:info@humanityfirstusa.org?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(body)}`;
+  $('[role=status]', form).textContent = 'Your email app should open now. If it doesn’t, write to info@humanityfirstusa.org.';
 }));
