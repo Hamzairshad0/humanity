@@ -82,11 +82,13 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const reel = $('[data-show-reel]');
 if (reel) {
   const pics = $$('figure', reel), pause = $('[data-pause]', reel); let now = 0, timer;
-  const go = (n) => { pics[now].classList.remove('on'); now = (n + pics.length) % pics.length; pics[now].classList.add('on'); $('img', pics[(now + 1) % pics.length]).loading = 'eager'; };
-  const play = (on) => { clearInterval(timer); timer = on ? setInterval(() => go(now + 1), 6000) : 0; pause.textContent = on ? 'Pause' : 'Play'; };
+  const next = () => $('img', pics[(now + 1) % pics.length]); // the slideshow waits until this one has loaded
+  const go = (n) => { pics[now].classList.remove('on'); now = (n + pics.length) % pics.length; pics[now].classList.add('on'); next().loading = 'eager'; };
+  const play = (on) => { clearInterval(timer); timer = on ? setInterval(() => { if (next().complete) go(now + 1); }, 6000) : 0; pause.textContent = on ? 'Pause' : 'Play'; };
   $('.ctl', reel).hidden = false;
   $$('[data-go]', reel).forEach((b) => b.addEventListener('click', () => { play(false); go(now + Number(b.dataset.go)); }));
   pause.addEventListener('click', () => play(!timer));
+  next().loading = 'eager';
   play(!still);
 }
 
