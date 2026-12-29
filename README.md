@@ -6,10 +6,11 @@ Built from the client's "Website Structure, Design & Development Brief".
 - All text, photos, programs, initiatives, board members, documents and policies: `content.mjs`
 - `tbc('...')` marks facts the client still has to supply
 - `preview = true` in `content.mjs` keeps search engines out. It does not connect forms or Stripe
-- Earlier versions are on the `design-1`, `design-2`, `design-3` and `design-4` branches
+- Earlier versions are on the `design-1` to `design-5` branches
 
 ## The design
-Green, gold, white and cream, with Spectral for headings and Hanken Grotesk for text. Photos carry the pages; there are no patterns or large blocks of color.
+Modelled on the layout of three charity themes the client's side sent (Donat, Charitious, Volunteer), with our own code, photos and text: small menu with dropdowns, full-width photo hero with centred text, photo cards, a dark band of figures and a volunteer form over a photo. Green, gold, white and cream; Poppins for headings, Open Sans for text.
+- `stat` in each program is the short form of `need`; change both together
 - `need` in each program is a sourced world figure. Check for a newer one each year, and never mix these with Humanity Accord's own results
 
 ## Needed from Humanity Accord

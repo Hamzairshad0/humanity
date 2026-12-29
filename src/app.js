@@ -7,6 +7,16 @@ const setMenu = (open) => { nav.classList.toggle('open', open); menu.setAttribut
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
 
+// Dropdowns: open on hover on a computer, or with the arrow button
+const items = $$('.item', nav).filter((x) => $('.car', x));
+const openItem = (it) => items.forEach((x) => { const on = x === it && !x.classList.contains('open'); x.classList.toggle('open', on); $('.car', x).setAttribute('aria-expanded', on); });
+items.forEach((x) => {
+  $('.car', x).addEventListener('click', () => openItem(x));
+  x.addEventListener('focusout', (e) => { if (x.classList.contains('open') && e.relatedTarget && !x.contains(e.relatedTarget)) openItem(null); });
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.item')) openItem(null); });
+addEventListener('keydown', (e) => { const x = e.key === 'Escape' && items.find((y) => y.classList.contains('open')); if (x) { openItem(null); $('.car', x).focus(); } });
+
 // Get Involved tabs; links such as /get-involved#partner open the right form
 const ways = $('[data-ways]');
 if (ways) {
@@ -77,6 +87,13 @@ if (reel) {
   $('.ctl', reel).hidden = false;
   $$('[data-go]', reel).forEach((b) => b.addEventListener('click', () => { play(false); go(now + Number(b.dataset.go)); }));
   pause.addEventListener('click', () => play(!timer));
-  $$('figcaption a', reel).forEach((a) => a.addEventListener('focus', () => play(false)));
   play(!still);
+}
+
+// World figures count up once when they come into view
+const counts = $$('[data-count]');
+if (counts.length && !still && 'IntersectionObserver' in window) {
+  const run = (el) => { const [n, unit] = el.textContent.split(' '), d = n.includes('.') ? 1 : 0, t0 = performance.now(); const step = (t) => { const k = Math.min((t - t0) / 1200, 1); el.textContent = `${(n * (1 - (1 - k) ** 3)).toFixed(d)} ${unit}`; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } }), { threshold: 0.6 });
+  counts.forEach((el) => io.observe(el));
 }
