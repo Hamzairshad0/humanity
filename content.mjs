@@ -1,6 +1,6 @@
 // All text for the site. Edit here, then run `npm run build`.
 // Rule from the client's brief: no invented numbers, testimonials, projects or tax status.
-// tbc('...') marks something Humanity Accord still has to supply; it shows as a small tag on the page.
+// tbc('...') marks something Humanity Accord still has to supply; it is highlighted on the page.
 export const tbc = (t) => `<span class="tbc">${t}</span>`;
 
 export const site = 'https://humanityaccord.org';
@@ -12,7 +12,7 @@ export const org = {
   email: '', address: '', social: [], // social: [['Facebook', 'https://…']]
   mission: 'We work alongside communities to widen access to education, food and health care, ease poverty, and bring relief when crisis strikes.',
   vision: 'A world where every person can live in safety, health and dignity, wherever they were born.',
-  intro: 'Humanity Accord is a nonprofit humanitarian organization based in Virginia. We are building something meant to last: careful programs, honest reporting and long friendships with the communities we serve.',
+  intro: 'Humanity Accord is a nonprofit humanitarian organization based in Virginia. Our programs cover five areas, from schooling to emergency relief. We plan to stay with each community long enough to see things change.',
 };
 
 // Temporary Unsplash photos. To use a real one, put it in src/img/ and write its path, e.g. '/img/school.jpg'
@@ -25,25 +25,26 @@ export const photo = {
   flood: '1661868673189-863ca3d4b438', rubble: '1677233861362-c3aa97f11638', laugh: '1509099863731-ef4bff19e808', smile: '1543689604-6fe8dbcd1f59',
 };
 
+// need: a sourced world figure (sentence, source, link). These describe the problem, never Humanity Accord's own results
 export const programs = [
-  { id: 'education', icon: 'book', name: 'Education', photo: 'reading', wide: 'books', alt: 'A teacher reading to a full classroom', short: 'Helping children start school, stay in school and keep learning.',
-    lead: 'A child who can read can choose what comes next.',
-    body: ['Fees, books, distance and hunger all keep children out of class. We want to remove the barrier that matters most in each place, instead of assuming it is the same everywhere.', 'Support is planned with schools, families and local teachers, so it fits the community and can carry on.'],
+  { id: 'education', tone: 'gold', need: ["273 million children and young people are out of school.","UNESCO, 2026","https://news.un.org/en/story/2026/03/1167200"], icon: 'book', name: 'Education', photo: 'reading', wide: 'books', alt: 'A teacher reading to a full classroom', short: 'Helping children start school, stay in school and keep learning.',
+    lead: 'Help with fees, books, classrooms and training.',
+    body: ['Fees, books, distance and hunger all keep children out of class. We start by asking families and teachers which of these matters most where they live, and work on that first.', 'Support is planned with schools, families and local teachers, so it fits the community and can carry on.'],
     focus: [['School access', 'Fees, uniforms and supplies for families who can’t cover them.'], ['Better classrooms', 'Books, furniture and learning materials teachers ask for.'], ['Skills for work', 'Practical training for young people ready to earn a living.']], measure: 'Children enrolled, and still attending a year later' },
-  { id: 'nutrition', icon: 'bowl', name: 'Nutrition & Food Security', photo: 'pantry', wide: 'packing', alt: 'Volunteers packing grocery bags', short: 'Food for families today, and steadier meals in the months ahead.',
-    lead: 'Hunger makes everything else harder, from learning to healing.',
+  { id: 'nutrition', tone: 'sage', need: ["About 645 million people went hungry in 2025.","FAO and UN partners, 2026","https://www.fao.org/newsroom/detail/un-report--global-hunger-levels-ease-for-third-consecutive-year-as-regional-disparities-persist/en"], icon: 'bowl', name: 'Nutrition & Food Security', photo: 'pantry', wide: 'packing', alt: 'Volunteers packing grocery bags', short: 'Food for families today, and steadier meals in the months ahead.',
+    lead: 'Groceries, school meals and clean water.',
     body: ['Some families need groceries this week. Others need the means to put food on the table all year. We plan for both.', 'Where we can, food is bought locally, so help also supports nearby farmers and shops.'],
     focus: [['Family food support', 'Staple groceries for households in hardship.'], ['Meals for children', 'Food at school, where hunger most affects learning.'], ['Clean water', 'Safe water close to home, because nutrition depends on it.']], measure: 'Households supported, and for how many months' },
-  { id: 'healthcare', icon: 'cross', name: 'Healthcare', photo: 'doctor', wide: 'dentist', alt: 'A doctor talking with a patient', short: 'Bringing basic care within reach of people who go without it.',
-    lead: 'Distance and cost should not decide who gets care.',
-    body: ['We want to work with licensed professionals and existing clinics, adding to local care instead of replacing it.', 'Doctors, nurses and pharmacists can offer their skills through our professional volunteer program.'],
+  { id: 'healthcare', tone: 'green', need: ["4.6 billion people can’t get the essential health services they need.","WHO and World Bank, 2025","https://www.who.int/news/item/06-12-2025-most-countries-make-progress-towards-universal-health-coverage-but-major-challenges-remain-who-world-bank-report-finds"], icon: 'cross', name: 'Healthcare', photo: 'doctor', wide: 'dentist', alt: 'A doctor talking with a patient', short: 'Bringing basic care within reach of people who go without it.',
+    lead: 'Check-ups, maternal care and health information, with local clinics.',
+    body: ['We want to work with licensed professionals and existing clinics, so that patients still have somewhere to go after we leave.', 'Doctors, nurses and pharmacists can offer their skills through our professional volunteer program.'],
     focus: [['Basic care', 'Check-ups, screening and referral with qualified local partners.'], ['Mothers and children', 'Support before, during and after birth.'], ['Health knowledge', 'Clear, practical information in the languages people speak.']], measure: 'Patients seen, and referrals completed' },
-  { id: 'poverty-relief', icon: 'home', name: 'Poverty Relief', photo: 'mother', wide: 'pump', alt: 'A mother and child collecting water at a hand pump', short: 'Practical help that eases hardship and opens a way out of it.',
-    lead: 'People know what they need. We start by asking.',
+  { id: 'poverty-relief', tone: 'pale', need: ["About 811 million people live on less than $3 a day.","World Bank, 2026","https://www.worldbank.org/en/news/press-release/2026/10/26/more-and-better-jobs-key-to-putting-poverty-reduction-back-on-track"], icon: 'home', name: 'Poverty Relief', photo: 'mother', wide: 'pump', alt: 'A mother and child collecting water at a hand pump', short: 'Practical help that eases hardship and opens a way out of it.',
+    lead: 'Help with urgent needs, tools, training and steady support.',
     body: ['Hardship looks different in every household: rent, medicine, a broken tool, a lost job. Help should be just as specific.', 'Our aim is support that restores choice, so families can plan further than the next day.'],
     focus: [['Essential support', 'Help with urgent household needs.'], ['Earning a living', 'Tools, training and small starts for people ready to work.'], ['Widows and orphans', 'Steady support for families who have lost a parent.']], measure: 'Families supported, and what changed for them' },
-  { id: 'humanitarian-relief', icon: 'tent', name: 'Humanitarian Relief', photo: 'flood', wide: 'rubble', alt: 'People crossing a flooded street', short: 'Food, water and shelter when disaster or conflict strikes.',
-    lead: 'In a crisis, the first days matter, and so do the months after.',
+  { id: 'humanitarian-relief', tone: 'deep', need: ["234 million people need emergency aid.","UN figures for 2027, via the International Rescue Committee","https://www.rescue.org/press-release/new-un-figures-show-234-million-need-humanitarian-aid-irc-warns-must-not-become-new"], icon: 'tent', name: 'Humanitarian Relief', photo: 'flood', wide: 'rubble', alt: 'People crossing a flooded street', short: 'Food, water and shelter when disaster or conflict strikes.',
+    lead: 'Food, water and shelter in the first days, and help to rebuild.',
     body: ['Floods, earthquakes and conflict can take everything in a day. We want to deliver essentials through trusted partners already on the ground.', 'We will only appeal for funds when we have a safe, lawful way to deliver the help.'],
     focus: [['Essentials first', 'Food, safe water, hygiene supplies and shelter.'], ['Trusted partners', 'Working with groups who know the area and its people.'], ['Recovery', 'Staying to help families repair, replant and return.']], measure: 'People reached, with delivery records' },
 ];
@@ -56,14 +57,14 @@ export const initiatives = [
 ];
 
 export const updates = [
-  { kind: 'Beneficiary stories', photo: 'laugh', title: 'People, in their own words', text: 'Told with consent, and with names changed when someone asks.' },
+  { kind: 'Beneficiary stories', photo: 'smile', title: 'People’s own accounts', text: 'Told with consent, and with names changed when someone asks.' },
   { kind: 'Field reports', photo: 'pump', title: 'What our teams see', text: 'What was delivered, what it cost and what we would do differently.' },
   { kind: 'Project updates', photo: 'lesson', title: 'Progress on each initiative', text: 'Regular notes from start to finish, including delays.' },
-  { kind: 'Photos and video', photo: 'volunteers', title: 'The work, up close', text: 'Only images we have permission to share.' },
+  { kind: 'Photos and video', photo: 'volunteers', title: 'Pictures from each project', text: 'Only images we have permission to share.' },
   { kind: 'News', photo: 'boxes', title: 'Announcements', text: 'New partners, appointments, events and milestones.' },
 ];
 
-export const values = [['Dignity', 'People are partners in their own future. We speak about them the way we would want to be spoken about.'], ['Compassion', 'Need comes first. We don’t ask about faith, background or politics before helping.'], ['Integrity', 'We say what we know, admit what we don’t, and keep our promises small enough to keep.'], ['Openness', 'Donors, partners and communities can see what we planned, what we spent and what happened.']];
+export const values = [['Dignity', 'We ask people what they need, and we describe them the way they’d describe themselves.'], ['Compassion', 'We help because someone needs it. Faith, background and politics don’t come into it.'], ['Integrity', 'If we get something wrong, we say so and put it right.'], ['Openness', 'Our plans, spending and results are published for anyone to read.']];
 
 export const board = [['Board Chair'], ['Vice Chair'], ['Secretary'], ['Treasurer']]; // when known: ['Board Chair', 'Full Name', 'Short biography', '/img/name.jpg']
 
@@ -78,9 +79,18 @@ export const giving = { amounts: [25, 50, 100, 250], start: 50 };
 
 export const faq = [
   ['Is my donation tax-deductible?', 'Not necessarily. Incorporation and an EIN do not by themselves make gifts deductible. We will state our tax status on the Transparency page once it is confirmed.'],
+  ['Will I get a receipt?', 'Yes. A receipt will be emailed to you after each gift, including every monthly payment.'],
   ['Can I choose where my gift goes?', 'Yes. You can support one program, or give to the general fund and let us use it where it is needed most.'],
   ['How do I stop a monthly gift?', 'You will be able to change or cancel it yourself, at any time, through a link in every receipt.'],
   ['Is my card information safe?', 'Payments will be handled by Stripe on its own secure checkout. Card numbers never reach this website.'],
+];
+
+// Shown on the Donate page
+export const otherWays = [
+  ['Through your employer', 'Many companies match what their staff give. Ask your HR team, and tell us if they need any paperwork from us.'],
+  ['By check', 'Contact us first and we’ll tell you who to make it out to and where to post it.'],
+  ['Goods or services', 'Medical supplies, books, transport, storage and printing can all help. Ask before sending anything, so it’s something we can use.'],
+  ['With other people', 'Hold a dinner, a walk or a school drive, and we’ll help you set it up.', '/get-involved#fundraise'],
 ];
 
 export const policies = {

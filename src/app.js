@@ -11,11 +11,11 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.con
 const ways = $('[data-ways]');
 if (ways) {
   const tabs = $$('[role=tab]', ways), panels = $$('.way', ways);
-  const show = (id, focus) => tabs.forEach((t, i) => { const on = panels[i].id === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; panels[i].hidden = !on; if (on) { if (focus) t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
+  const show = (id, focus) => tabs.forEach((t, i) => { const on = panels[i].id === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; panels[i].hidden = !on; if (on) { if (focus) t.focus(); } });
   const fromHash = () => { const id = location.hash.slice(1); if (panels.some((p) => p.id === id)) { show(id); ways.scrollIntoView(); return true; } };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => { show(panels[i].id); history.replaceState(null, '', `#${panels[i].id}`); });
-    t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); show(panels[(i + d + tabs.length) % tabs.length].id, true); } });
+    t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); show(panels[(i + d + tabs.length) % tabs.length].id, true); } });
   });
   addEventListener('hashchange', fromHash);
   if (!fromHash()) { show(panels[0].id); }
@@ -56,17 +56,51 @@ if (give) {
     if (!ok) { f.custom.setAttribute('aria-invalid', 'true'); f.custom.focus(); }
     out.textContent = ok ? 'Donations aren’t open yet. Secure checkout will start here once Humanity Accord’s Stripe account is connected.' : 'Please enter an amount of $1 or more.';
   });
+  // Choices carried over from the "Give today" bar, e.g. /donate?freq=monthly&amount=100
+  ['freq', 'amount'].forEach((k) => $$(`[name=${k}]`, give).forEach((r) => { if (r.value === query.get(k)) r.checked = true; }));
   draw();
 }
 
 // Filter on Stories & Impact
 $$('[data-kinds]').forEach((root) => $$('[data-show]', root).forEach((b) => b.addEventListener('click', () => {
   $$('[data-show]', root).forEach((x) => x.setAttribute('aria-pressed', x === b));
-  $$('[data-kind]', root).forEach((c) => { c.hidden = b.dataset.show !== 'All' && c.dataset.kind !== b.dataset.show; c.classList.remove('wait'); });
+  $$('[data-kind]', root).forEach((c) => { c.hidden = b.dataset.show !== 'All' && c.dataset.kind !== b.dataset.show; });
 })));
 
-// Gentle fade-in for blocks below the first screen
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const seen = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('wait'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
-  $$('.rv').forEach((e) => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('wait'); seen.observe(e); } });
+// Home photos: change every 6 seconds until someone takes over
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reel = $('[data-show-reel]');
+if (reel) {
+  const pics = $$('figure', reel), pause = $('[data-pause]', reel); let now = 0, timer;
+  const go = (n) => { pics[now].classList.remove('on'); now = (n + pics.length) % pics.length; pics[now].classList.add('on'); $('img', pics[(now + 1) % pics.length]).loading = 'eager'; };
+  const play = (on) => { clearInterval(timer); timer = on ? setInterval(() => go(now + 1), 6000) : 0; pause.textContent = on ? 'Pause' : 'Play'; };
+  $('.ctl', reel).hidden = false;
+  $$('[data-go]', reel).forEach((b) => b.addEventListener('click', () => { play(false); go(now + Number(b.dataset.go)); }));
+  pause.addEventListener('click', () => play(!timer));
+  $$('figcaption a', reel).forEach((a) => a.addEventListener('focus', () => play(false)));
+  play(!still);
 }
+
+// The 1,000-patch quilt. Funded patches are in color; the rest color in under the pointer, then fade
+$$('[data-patches]').forEach((cv) => {
+  const g = cv.getContext('2d'), filled = Number(cv.dataset.patches), glow = new Float32Array(1000), tones = ['#12453d', '#e9a820', '#8fbdae', '#2f7466'];
+  let cols, size, busy = false;
+  const patch = (i, a) => {
+    const c = i % cols, r = Math.floor(i / cols), x = c * size, y = r * size, s = size - 2, k = (c * 7 + r * 5 + ((c * r) % 3)) % 4, turn = (c + r) % 2;
+    g.fillStyle = '#fff'; g.fillRect(x, y, size, size); g.fillStyle = '#eee3c8'; g.fillRect(x, y, s, s);
+    const shape = () => { g.beginPath(); if (k === 3) { g.moveTo(x + s / 2, y); g.lineTo(x + s, y + s / 2); g.lineTo(x + s / 2, y + s); g.lineTo(x, y + s / 2); } else if (turn) { g.moveTo(x, y); g.lineTo(x + s, y); g.lineTo(x, y + s); } else { g.moveTo(x, y); g.lineTo(x + s, y + s); g.lineTo(x, y + s); } g.closePath(); g.fill(); };
+    g.fillStyle = '#e0d1ab'; shape();
+    if (a > 0) { g.globalAlpha = Math.min(1, a); g.fillStyle = k % 2 ? '#dcebe4' : '#fbf5e6'; g.fillRect(x, y, s, s); g.fillStyle = tones[k]; shape(); g.globalAlpha = 1; }
+  };
+  const lit = (i) => (i < filled ? 1 : glow[i]);
+  const all = () => { const w = cv.clientWidth, d = Math.min(2, devicePixelRatio || 1); cols = innerWidth <= 600 ? 25 : 50; size = w / cols; cv.width = w * d; cv.height = cv.width * (1000 / cols) / cols; g.setTransform(d, 0, 0, d, 0, 0); for (let i = 0; i < 1000; i++) patch(i, lit(i)); };
+  const fade = () => { let live = false; for (let i = 0; i < 1000; i++) if (glow[i] > 0) { glow[i] = Math.max(0, glow[i] - 0.012); patch(i, lit(i)); live = true; } if (live) requestAnimationFrame(fade); else busy = false; };
+  cv.addEventListener('pointermove', (e) => {
+    const b = cv.getBoundingClientRect(), px = (e.clientX - b.left) / size, py = (e.clientY - b.top) / size;
+    for (let i = 0; i < 1000; i++) { const far = Math.hypot(i % cols + 0.5 - px, Math.floor(i / cols) + 0.5 - py); if (far < 2.4) glow[i] = 1.6; }
+    if (!busy) { busy = true; requestAnimationFrame(fade); }
+  });
+  // One sweep of color the first time it comes into view
+  if (!still) { const once = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; once.disconnect(); let d = 0; const span = cols + 1000 / cols, sweep = () => { for (let i = 0; i < 1000; i++) if (Math.abs(i % cols + Math.floor(i / cols) - d) < 1) glow[i] = 1.6; d += 0.9; if (!busy) { busy = true; requestAnimationFrame(fade); } if (d < span) requestAnimationFrame(sweep); }; sweep(); }, { threshold: 0.35 }); once.observe(cv); }
+  let last = 0; new ResizeObserver(() => { if (cv.clientWidth !== last) { last = cv.clientWidth; all(); } }).observe(cv);
+});
