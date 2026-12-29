@@ -15,7 +15,7 @@ Modelled on the layout of three charity themes the client's side sent (Donat, Ch
 
 ## Needed from Humanity Accord
 - Approved globe-and-hands logo file (the name is plain text until then) and exact brand colors
-- Official email, public address, social links
+- Official email, public address, social links (the email and address on the site are placeholders; the build stops if they are still there when `preview` is `false`)
 - Legal name, state of incorporation, EIN, federal tax status, fundraising registrations
 - Board names, photos, biographies; founding story
 - Approval of the mission, vision, values, program text, ways to give, the volunteer steps and three draft policies, which we wrote

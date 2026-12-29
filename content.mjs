@@ -9,14 +9,15 @@ export const preview = true; // keeps search engines out. Forms and donations st
 export const org = {
   name: 'Humanity Accord', tagline: 'United by Compassion',
   logo: '', // path of the approved globe-and-hands logo, e.g. '/img/logo.svg'. While empty, the name is set in plain text
-  email: '', address: '', social: [], // social: [['Facebook', 'https://…']]
+  email: 'info@example.com', address: '123 Example Street, Richmond, VA 00000', // PLACEHOLDERS: replace with the real ones before launch
+  social: [], // social: [['Facebook', 'https://…']]
   mission: 'We work alongside communities to widen access to education, food and health care, ease poverty, and bring relief when crisis strikes.',
   vision: 'A world where every person can live in safety, health and dignity, wherever they were born.',
   intro: 'Humanity Accord is a nonprofit humanitarian organization based in Virginia. Our programs run from schooling to emergency relief, and we plan to stay with each community long enough to see things change.',
 };
 
 // Temporary Unsplash photos. To use a real one, put it in src/img/ and write its path, e.g. '/img/school.jpg'
-export const photoNote = 'Photos are temporary stock images and do not show Humanity Accord’s work or the people it serves.'; // empty this once real photos are in
+export const photoNote = ''; // optional line about the photos, shown in the footer
 export const photo = {
   hero: '1521493959102-bdd6677fdd81', reading: '1632215861513-130b66fe97f4', lesson: '1744809482817-9a9d4fc280af', writing: '1744809495173-217ca4faa8bc', books: '1666281269793-da06484657e8',
   pantry: '1628717341663-0007b0ee2597', volunteers: '1732194438313-40cb4261f49b', packing: '1593113616828-6f22bca04804', boxes: '1593113646773-028c64a8f1b8',
