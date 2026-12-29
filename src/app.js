@@ -1,6 +1,5 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const money = (v) => '$' + v.toLocaleString('en-US');
+document.documentElement.classList.add('js');
 
 // Mobile menu
 const menu = $('.menu'), nav = $('#nav');
@@ -8,109 +7,66 @@ const setMenu = (open) => { nav.classList.toggle('open', open); menu.setAttribut
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
 
-// Hero slider: autoplay, arrows, dots, swipe, pause
-$$('[data-slider]').forEach((root) => {
-  const slides = $$('.slide', root), dots = $$('[data-go]', root), pause = $('[data-pause]', root);
-  let now = 0, paused = still, held = false, timer, x0 = null;
-  const wait = () => { clearTimeout(timer); if (!paused && !held && !document.hidden) timer = setTimeout(() => go(now + 1), 6500); };
-  const go = (i) => {
-    root.classList.add('moved');
-    now = (i + slides.length) % slides.length;
-    slides.forEach((s, k) => { s.classList.toggle('on', k === now); s.inert = k !== now; });
-    dots.forEach((d, k) => k === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
-    wait();
-  };
-  const label = () => { pause.textContent = paused ? 'Play' : 'Pause'; };
-  $('[data-prev]', root).addEventListener('click', () => go(now - 1));
-  $('[data-next]', root).addEventListener('click', () => go(now + 1));
-  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
-  pause.addEventListener('click', () => { paused = !paused; label(); wait(); });
-  root.addEventListener('focusin', (e) => { held = e.target.matches(':focus-visible'); wait(); });
-  root.addEventListener('focusout', () => { held = false; wait(); });
-  root.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-  addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) go(now + (e.clientX < x0 ? 1 : -1)); x0 = null; });
-  addEventListener('pointercancel', () => { x0 = null; });
-  root.addEventListener('dragstart', (e) => e.preventDefault());
-  document.addEventListener('visibilitychange', wait);
-  label(); wait();
-});
-
-// Sideways card rows
-$$('[data-rail]').forEach((root) => {
-  const rail = $('.rail', root), prev = $('[data-prev]', root), next = $('[data-next]', root);
-  const step = (d) => rail.scrollBy({ left: d * (rail.children[1].offsetLeft - rail.children[0].offsetLeft), behavior: still ? 'auto' : 'smooth' });
-  const ends = () => { prev.disabled = rail.scrollLeft < 8; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
-  prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
-  rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
-});
-
-// Gift picker: photo and sentence follow the amount
-$$('[data-give]').forEach((root) => {
-  const box = $('.amounts', root), means = $('.means', root), pic = $('.gpic img', root), link = $('.gform .btn', root);
-  let freq = 'monthly', want = '';
-  pic.removeAttribute('srcset'); pic.style.backgroundImage = '';
-  const pick = (v, text) => {
-    $$('button', box).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === String(v)));
-    means.textContent = `${money(v)}${freq === 'monthly' ? ' a month' : ''} ${text}`;
-    link.textContent = `Donate ${money(v)}${freq === 'monthly' ? ' a month' : ''}`;
-    const url = want = HF.photos[v], load = new Image();
-    load.onload = () => { if (want !== url) return; pic.classList.add('out'); setTimeout(() => { if (want === url) { pic.src = url; pic.classList.remove('out'); } }, still ? 0 : 300); };
-    load.src = url;
-  };
-  const draw = () => {
-    box.replaceChildren(...HF.gifts[freq].map(([v, text]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = money(v); b.addEventListener('click', () => pick(v, text)); return b; }));
-    pick(...HF.gifts[freq].find(([v]) => v === (freq === 'monthly' ? 40 : 150)));
-  };
-  $$('[data-freq]', root).forEach((b) => b.addEventListener('click', () => { freq = b.dataset.freq; $$('[data-freq]', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); }));
-  draw();
-});
-
-// Numbers count up and blocks rise when they come into view
-if (!still) {
-  const run = (e) => {
-    const end = +e.dataset.count, t0 = performance.now();
-    const tick = (t) => { const k = Math.min(1, Math.max(0, t - t0) / 1600); e.textContent = Math.round(end * (1 - (1 - k) ** 4)).toLocaleString('en-US') + e.dataset.suffix; if (k < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-  };
-  const seen = new IntersectionObserver((list) => list.forEach(({ isIntersecting, target }) => {
-    if (!isIntersecting) return;
-    seen.unobserve(target);
-    target.dataset.count ? run(target) : target.classList.remove('wait');
-  }), { rootMargin: '0px 0px -8% 0px' });
-  $$('[data-count]').forEach((e) => seen.observe(e));
-  $$('.rv').forEach((e) => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('wait'); seen.observe(e); } });
+// Get Involved tabs; links such as /get-involved#partner open the right form
+const ways = $('[data-ways]');
+if (ways) {
+  const tabs = $$('[role=tab]', ways), panels = $$('.way', ways);
+  const show = (id, focus) => tabs.forEach((t, i) => { const on = panels[i].id === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; panels[i].hidden = !on; if (on) { if (focus) t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
+  const fromHash = () => { const id = location.hash.slice(1); if (panels.some((p) => p.id === id)) { show(id); ways.scrollIntoView(); return true; } };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { show(panels[i].id); history.replaceState(null, '', `#${panels[i].id}`); });
+    t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); show(panels[(i + d + tabs.length) % tabs.length].id, true); } });
+  });
+  addEventListener('hashchange', fromHash);
+  if (!fromHash()) { show(panels[0].id); }
 }
 
-// Story filter
-$$('[data-stories]').forEach((root) => $$('[data-filter]', root).forEach((b) => b.addEventListener('click', () => {
-  $$('[data-filter]', root).forEach((x) => x.setAttribute('aria-pressed', x === b));
-  $$('[data-tag]', root).forEach((s) => { s.hidden = b.dataset.filter !== 'All' && s.dataset.tag !== b.dataset.filter; });
-})));
+// Preselect a topic or fund from the link, e.g. /donate?fund=education
+const query = new URLSearchParams(location.search);
+['topic', 'fund'].forEach((k) => { const s = $(`select[name=${k}]`), o = s && [...s.options].find((x) => x.value === query.get(k)); if (o) s.value = o.value; });
 
-// Mission countdown; the block goes away once the mission is over
-$$('[data-event]').forEach((root) => {
-  const start = new Date(`${root.dataset.start}T00:00`), end = new Date(`${root.dataset.end}T00:00`), clock = $('.clock', root), out = $$('strong', clock);
-  if (Date.now() >= end) { root.hidden = true; return; }
-  const tick = () => {
-    const s = Math.floor((start - Date.now()) / 1000);
-    if (s <= 0) { clock.hidden = true; clearInterval(id); return; }
-    [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((v, i) => { out[i].textContent = v; });
-  };
-  const id = setInterval(tick, 1000); tick();
+// Forms: check required fields, then say plainly that nothing is sent until a form service is connected
+$$('[data-form]').forEach((form) => {
+  const out = $('.result', form), say = (t, bad) => { out.textContent = t; out.classList.toggle('bad', !!bad); };
+  form.addEventListener('input', (e) => { if (e.target.validity.valid) e.target.removeAttribute('aria-invalid'); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (form.elements.website.value) return; // spam trap
+    const wrong = [...form.elements].filter((x) => x.willValidate && !x.validity.valid);
+    [...form.elements].forEach((x) => x.removeAttribute('aria-invalid'));
+    if (wrong.length) { wrong.forEach((x) => x.setAttribute('aria-invalid', 'true')); say(wrong[0].type === 'checkbox' ? 'Please tick the box to agree.' : wrong[0].validity.typeMismatch ? 'Please check the email address.' : 'Please fill in the highlighted fields.', true); wrong[0].focus(); return; }
+    const cv = form.elements.cv?.files[0];
+    if (cv && cv.size > 5 * 1024 * 1024) { say('That file is over 5 MB. Please choose a smaller one.', true); return; }
+    say('This is a design preview, so nothing was sent. The form will work once the site is connected.');
+  });
 });
 
-// Share links
-$$('[data-share]').forEach((root) => root.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-to]'); if (!b) return;
-  const url = location.href, text = root.dataset.text, q = encodeURIComponent;
-  if (b.dataset.to === 'copy') { try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; } setTimeout(() => { b.textContent = 'Copy link'; }, 2000); return; }
-  open({ whatsapp: `https://wa.me/?text=${q(`${text} ${url}`)}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${q(url)}`, x: `https://twitter.com/intent/tweet?text=${q(text)}&url=${q(url)}` }[b.dataset.to], '_blank', 'noopener');
-}));
+// Donation form. Stripe Checkout takes over from the button once the client's account is connected
+const give = $('[data-give]');
+if (give) {
+  const f = give.elements, btn = $('.btn', give), out = $('.result', give);
+  const amount = () => f.custom.value.trim() ? Number(f.custom.value.replace(/[$,\s]/g, '')) : Number(f.amount.value);
+  const valid = (v) => Number.isFinite(v) && v >= 1 && Math.round(v * 100) === +(v * 100).toFixed(6);
+  const draw = () => { const v = amount(); btn.textContent = valid(v) ? `Donate $${v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 })}${f.freq.value === 'monthly' ? ' a month' : ''}` : 'Donate'; out.textContent = ''; f.custom.removeAttribute('aria-invalid'); };
+  f.custom.addEventListener('input', () => { $$('[name=amount]', give).forEach((r) => { r.checked = false; }); if (!f.custom.value.trim()) $$('[name=amount]', give)[1].checked = true; draw(); });
+  give.addEventListener('change', (e) => { if (e.target.name === 'amount') f.custom.value = ''; if (e.target.name !== 'custom') draw(); });
+  give.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ok = valid(amount()); out.classList.toggle('bad', !ok);
+    if (!ok) { f.custom.setAttribute('aria-invalid', 'true'); f.custom.focus(); }
+    out.textContent = ok ? 'Donations aren’t open yet. Secure checkout will start here once Humanity Accord’s Stripe account is connected.' : 'Please enter an amount of $1 or more.';
+  });
+  draw();
+}
 
-// Forms open a ready-written email
-$$('[data-mail]').forEach((form) => form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const body = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
-  location.href = `mailto:info@humanityfirstusa.org?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(body)}`;
-  $('[role=status]', form).textContent = 'Your email app should open now. If it doesn’t, write to info@humanityfirstusa.org.';
-}));
+// Filter on Stories & Impact
+$$('[data-kinds]').forEach((root) => $$('[data-show]', root).forEach((b) => b.addEventListener('click', () => {
+  $$('[data-show]', root).forEach((x) => x.setAttribute('aria-pressed', x === b));
+  $$('[data-kind]', root).forEach((c) => { c.hidden = b.dataset.show !== 'All' && c.dataset.kind !== b.dataset.show; c.classList.remove('wait'); });
+})));
+
+// Gentle fade-in for blocks below the first screen
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const seen = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('wait'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+  $$('.rv').forEach((e) => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('wait'); seen.observe(e); } });
+}

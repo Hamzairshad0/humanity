@@ -1,5 +1,5 @@
 {
-  "name": "humanity-first-usa",
+  "name": "humanity-accord",
   "private": true,
   "type": "module",
   "scripts": { "build": "node build.mjs", "preview": "node preview.mjs" }

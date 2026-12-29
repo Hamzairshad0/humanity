@@ -1,16 +1,23 @@
-# Humanity First USA redesign
+# Humanity Accord website (design preview)
 
-- `npm run build` writes the site to `public/`; `npm run preview` serves it at http://localhost:4180
-- Text, numbers, slides, stories, photos and the donation link: `content.mjs`
-- Real photos: put them in `src/img/` and set the path in the `photo` list, e.g. `pumpKids: '/img/pump.jpg'`. When all are replaced, empty `photoNote` to remove the footer notice.
-- The first design (navy and yellow) is kept on the `design-1` branch
-- Vercel: import the repo; `vercel.json` already has the build settings
+Built from the client's "Website Structure, Design & Development Brief".
 
-## Confirm before launch
-- Real logo and photos. Current photos are Unsplash stand-ins, not the charity's own work.
-- Donation link (it blocks automated checks, so it has not been opened)
-- Office suite: their pages say both #202 and #500
-- Gift amounts: family food for a month is $40 on one page, $35 on another
-- Forms open the visitor's email app; there is no form server yet
-- `site` in `content.mjs` is the live domain, used for Google and the sitemap
+- `npm run build` writes the site to `public/`; `npm run preview` serves it at http://localhost:4183
+- All text, photos, programs, initiatives, board members, documents and policies: `content.mjs`
+- `tbc('...')` marks facts the client still has to supply
+- `preview = true` in `content.mjs` shows the preview strip and keeps search engines out. It does not connect forms or Stripe
+- Earlier versions are on the `design-1` and `design-2` branches
 
+## Needed from Humanity Accord
+- Approved globe-and-hands logo file (the name is plain text until then) and exact brand colors
+- Official email, public address, social links
+- Legal name, state of incorporation, EIN, federal tax status, fundraising registrations
+- Board names, photos, biographies; founding story
+- Approval of the mission, vision, values, program text and three draft policies, which we wrote
+- Real photos with permission; current ones are Unsplash stock
+- Location and budget for "1,000 Children. 1,000 Futures."
+
+## Not covered by this preview (brief sections 6 and 7)
+- WordPress with a licensed premium theme, on DreamHost
+- Stripe checkout, receipts and self-service monthly giving
+- Form delivery, CV upload, newsletter service, Analytics and Search Console
