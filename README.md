@@ -6,12 +6,11 @@ Built from the client's "Website Structure, Design & Development Brief".
 - All text, photos, programs, initiatives, board members, documents and policies: `content.mjs`
 - `tbc('...')` marks facts the client still has to supply
 - `preview = true` in `content.mjs` shows the preview strip and keeps search engines out. It does not connect forms or Stripe
-- Earlier versions are on the `design-1`, `design-2` and `design-3` branches
+- Earlier versions are on the `design-1`, `design-2`, `design-3` and `design-4` branches
 
 ## The design
-Patchwork: square patches, running stitch and traditional quilt blocks (Friendship Star, Flying Geese) in the brief's green, gold, white and cream. Type is Alegreya Sans.
+Green, gold, white and cream, with Spectral for headings and Hanken Grotesk for text. Photos carry the pages; there are no patterns or large blocks of color.
 - `need` in each program is a sourced world figure. Check for a newer one each year, and never mix these with Humanity Accord's own results
-- The 1,000-patch quilt colors one patch per funded place: set `status: 'open'` and `filled: 0` on the initiative, then raise `filled`
 
 ## Needed from Humanity Accord
 - Approved globe-and-hands logo file (the name is plain text until then) and exact brand colors

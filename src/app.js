@@ -80,27 +80,3 @@ if (reel) {
   $$('figcaption a', reel).forEach((a) => a.addEventListener('focus', () => play(false)));
   play(!still);
 }
-
-// The 1,000-patch quilt. Funded patches are in color; the rest color in under the pointer, then fade
-$$('[data-patches]').forEach((cv) => {
-  const g = cv.getContext('2d'), filled = Number(cv.dataset.patches), glow = new Float32Array(1000), tones = ['#12453d', '#e9a820', '#8fbdae', '#2f7466'];
-  let cols, size, busy = false;
-  const patch = (i, a) => {
-    const c = i % cols, r = Math.floor(i / cols), x = c * size, y = r * size, s = size - 2, k = (c * 7 + r * 5 + ((c * r) % 3)) % 4, turn = (c + r) % 2;
-    g.fillStyle = '#fff'; g.fillRect(x, y, size, size); g.fillStyle = '#eee3c8'; g.fillRect(x, y, s, s);
-    const shape = () => { g.beginPath(); if (k === 3) { g.moveTo(x + s / 2, y); g.lineTo(x + s, y + s / 2); g.lineTo(x + s / 2, y + s); g.lineTo(x, y + s / 2); } else if (turn) { g.moveTo(x, y); g.lineTo(x + s, y); g.lineTo(x, y + s); } else { g.moveTo(x, y); g.lineTo(x + s, y + s); g.lineTo(x, y + s); } g.closePath(); g.fill(); };
-    g.fillStyle = '#e0d1ab'; shape();
-    if (a > 0) { g.globalAlpha = Math.min(1, a); g.fillStyle = k % 2 ? '#dcebe4' : '#fbf5e6'; g.fillRect(x, y, s, s); g.fillStyle = tones[k]; shape(); g.globalAlpha = 1; }
-  };
-  const lit = (i) => (i < filled ? 1 : glow[i]);
-  const all = () => { const w = cv.clientWidth, d = Math.min(2, devicePixelRatio || 1); cols = innerWidth <= 600 ? 25 : 50; size = w / cols; cv.width = w * d; cv.height = cv.width * (1000 / cols) / cols; g.setTransform(d, 0, 0, d, 0, 0); for (let i = 0; i < 1000; i++) patch(i, lit(i)); };
-  const fade = () => { let live = false; for (let i = 0; i < 1000; i++) if (glow[i] > 0) { glow[i] = Math.max(0, glow[i] - 0.012); patch(i, lit(i)); live = true; } if (live) requestAnimationFrame(fade); else busy = false; };
-  cv.addEventListener('pointermove', (e) => {
-    const b = cv.getBoundingClientRect(), px = (e.clientX - b.left) / size, py = (e.clientY - b.top) / size;
-    for (let i = 0; i < 1000; i++) { const far = Math.hypot(i % cols + 0.5 - px, Math.floor(i / cols) + 0.5 - py); if (far < 2.4) glow[i] = 1.6; }
-    if (!busy) { busy = true; requestAnimationFrame(fade); }
-  });
-  // One sweep of color the first time it comes into view
-  if (!still) { const once = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; once.disconnect(); let d = 0; const span = cols + 1000 / cols, sweep = () => { for (let i = 0; i < 1000; i++) if (Math.abs(i % cols + Math.floor(i / cols) - d) < 1) glow[i] = 1.6; d += 0.9; if (!busy) { busy = true; requestAnimationFrame(fade); } if (d < span) requestAnimationFrame(sweep); }; sweep(); }, { threshold: 0.35 }); once.observe(cv); }
-  let last = 0; new ResizeObserver(() => { if (cv.clientWidth !== last) { last = cv.clientWidth; all(); } }).observe(cv);
-});
