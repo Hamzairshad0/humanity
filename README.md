@@ -10,6 +10,7 @@ Built from the client's "Website Structure, Design & Development Brief".
 
 ## The design
 Modelled on the layout of three charity themes the client's side sent (Donat, Charitious, Volunteer), with our own code, photos and text: small menu with dropdowns, full-width photo hero with centred text, photo cards, a dark band of figures and a volunteer form over a photo. Green, gold, white and cream; Poppins for headings, Open Sans for text.
+- The header is see-through over the top photo and turns white after it. When the logo arrives, a white version is needed for the see-through state
 - `stat` in each program is the short form of `need`; change both together
 - `need` in each program is a sourced world figure. Check for a newer one each year, and never mix these with Humanity Accord's own results
 

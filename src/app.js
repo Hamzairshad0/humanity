@@ -1,11 +1,23 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-document.documentElement.classList.add('js');
 
 // Mobile menu
 const menu = $('.menu'), nav = $('#nav');
-const setMenu = (open) => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); menu.textContent = open ? 'Close' : 'Menu'; };
+const setMenu = (open) => { nav.classList.toggle('open', open); $('.top').classList.toggle('open', open); menu.setAttribute('aria-expanded', open); menu.textContent = open ? 'Close' : 'Menu'; };
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
+
+// Header: see-through over the top photo, white once the photo has scrolled past
+const over = $('.over') && $('.hero, .banner');
+if (over) {
+  const top = $('.top'), words = $$(':scope > .wrap > *, .ctl button', over), cards = $('.trio');
+  const draw = () => {
+    const h = top.offsetHeight, end = (cards || over).getBoundingClientRect(), line = top.getBoundingClientRect().top + h;
+    top.classList.toggle('solid', (cards ? end.top : end.bottom) <= line);
+    // the headline and buttons fade out before they reach the menu, so text never sits on text
+    words.forEach((el) => { const gap = el.getBoundingClientRect().top - line; el.style.opacity = gap >= 50 ? '' : Math.max(0, gap / 50).toFixed(2); });
+  };
+  addEventListener('scroll', draw, { passive: true }); addEventListener('resize', draw); draw();
+}
 
 // Dropdowns: open on hover on a computer, or with the arrow button
 const items = $$('.item', nav).filter((x) => $('.car', x));
