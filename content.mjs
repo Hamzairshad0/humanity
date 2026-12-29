@@ -4,7 +4,7 @@
 export const tbc = (t) => `<span class="tbc">${t}</span>`;
 
 export const site = 'https://humanityaccord.org';
-export const preview = true; // shows the preview strip, keeps search engines out, and keeps forms and donations switched off
+export const preview = true; // keeps search engines out. Forms and donations stay switched off until they are connected
 
 export const org = {
   name: 'Humanity Accord', tagline: 'United by Compassion',

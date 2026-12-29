@@ -5,7 +5,7 @@ Built from the client's "Website Structure, Design & Development Brief".
 - `npm run build` writes the site to `public/`; `npm run preview` serves it at http://localhost:4183
 - All text, photos, programs, initiatives, board members, documents and policies: `content.mjs`
 - `tbc('...')` marks facts the client still has to supply
-- `preview = true` in `content.mjs` shows the preview strip and keeps search engines out. It does not connect forms or Stripe
+- `preview = true` in `content.mjs` keeps search engines out. It does not connect forms or Stripe
 - Earlier versions are on the `design-1`, `design-2`, `design-3` and `design-4` branches
 
 ## The design
