@@ -1,7 +1,7 @@
 // Builds the static site into ./public.  Run: npm run build
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, cpSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { site, preview, org, photoNote, photo, programs, initiatives, updates, values, slides, board, documents, giving, otherWays, faq, policies, tbc } from './content.mjs';
+import { site, preview, org, photoNote, photo, programs, initiatives, projectSteps, partnerWays, updates, values, slides, board, documents, giving, otherWays, faq, policies, tbc } from './content.mjs';
 
 if (!preview && /example/i.test(org.email + org.address)) throw Error('Replace the placeholder email and address in content.mjs before launch');
 const at = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -13,6 +13,7 @@ const img = (key, alt = '', sizes = '(max-width:760px) 100vw, 50vw', eager) => p
 
 const ico = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const icons = {
+  match: ico('M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4'),
   mail: ico('M3.500 6h17v12h-17zM4 6.500l8 6.500 8-6.500'),
   pin: ico('M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z'),
   file: ico('M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 12.500h6M9 16h6'),
@@ -83,6 +84,8 @@ const ways = [
 const wayLook = { volunteer: ['people', 'packing', 'Volunteers packing food into bags'], professional: ['cross', 'dentist', 'A health worker treating a patient'], partner: ['bag', 'boxes', 'Volunteers handing out food boxes'], sponsor: ['heart', 'reading', 'A teacher reading to a full classroom'], fundraise: ['bowl', 'smile', 'Children smiling at the camera'] };
 const wayTabs = `<section class="sec wrap" data-ways><div class="tabs" role="tablist" aria-label="Ways to get involved">${ways.map(([id, t], i) => `<button type="button" role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${icons[wayLook[id][0]]}${t}</button>`).join('')}</div>${ways.map(([id, t, d, f, b]) => `<div class="way" role="tabpanel" id="${id}" aria-labelledby="tab-${id}"><div><h2>${t}</h2><p class="lead">${d}</p><div class="wph">${img(wayLook[id][1], wayLook[id][2], '(max-width:1000px) 100vw, 420px')}</div></div>${form(id, f, b)}</div>`).join('')}</section>`;
 
+const how = `<section class="how cream" data-how><div class="wrap"><div class="hlist"><h2>From first conversation to final report</h2><p class="lead">How every project will run.</p><ol>${projectSteps.map((s, i) => `<li${i ? '' : ' class="on"'}><h3><button type="button" aria-expanded="true" aria-controls="how-${i}"><span>${i + 1}</span>${s.title}</button></h3><div class="hmore" id="how-${i}"><p>${s.text}</p></div></li>`).join('')}</ol>${btn('/initiatives', 'See our initiatives')}</div><div class="hpics">${projectSteps.map((s, i) => `<div${i ? '' : ' class="on"'}>${img(s.photo, s.alt, '(max-width:900px) 100vw, 580px')}</div>`).join('')}</div></div></section>`;
+const partners = `<section class="sec cream part"><div class="wrap"><div class="phead"><h2>Bring your company, school or club</h2><div><p class="lead">There’s more than one way to help as a group. Tell us what suits you and we’ll plan it together.</p>${btn('/get-involved#partner', 'Start a partnership')}</div></div><div class="pwide">${img('team', 'A team of volunteers in matching shirts', '(max-width:1228px) 100vw, 1180px')}</div><ul>${partnerWays.map(([k, t, d, u]) => `<li><a href="${u}"><span class="badge">${icons[k]}</span><strong>${t}</strong><span>${d}</span></a></li>`).join('')}</ul></div></section>`;
 const joinUs = `<section class="join">${img('volunteers', 'Volunteers sorting donated food', '100vw')}<div class="wrap"><div class="jbox"><h2>Become a volunteer</h2><p>Tell us how you’d like to help and we’ll reply by email. Representing a company? <a href="/get-involved#partner">Partner with us</a>.</p>${form('volunteer', `${pick('I’d like to help with', 'interest', ['Events', 'Packing and distribution', 'Office and online support', 'Wherever I’m needed'])}${pick('Availability', 'when', ['Weekdays', 'Evenings', 'Weekends', 'Flexible'])}`, 'Send')}</div></div></section>`;
 
 // [value, label, photo, alt, note under the menu]
@@ -101,8 +104,8 @@ const pages = {
 <section class="sec wrap who"><div><p class="kind">Who we are</p><h2>We’re here for the long term</h2><p class="lead">${org.intro}</p><dl class="mvl"><div><dt>Our mission</dt><dd>${org.mission}</dd></div><div><dt>Our vision</dt><dd>${org.vision}</dd></div></dl>${btn('/about', 'About us')}</div><div class="pics"><div>${img('hero', 'Children leaning out of a school window')}</div><div>${img('doctor', 'A doctor talking with a patient', '(max-width:760px) 50vw, 25vw')}</div><div>${img('smile', 'Children smiling at the camera', '(max-width:760px) 50vw, 25vw')}</div></div></section>
 <section class="sec cream"><div class="wrap"><div class="mid"><h2>Our programs</h2><p>Five areas of work. Pick the one you care about most.</p></div><div class="cards">${programs.map(progCard).join('')}${anyCard}</div></div></section>
 <section class="sec wrap">${initiatives.map((i) => initiative(i)).join('')}</section>
-${facts}${quick}
-<section class="sec wrap"><div class="mid"><h2>Stories and updates</h2><p>Our first reports will go here.</p></div><div class="cards feat">${updates.slice(0, 3).map(updateCard).join('')}</div><p class="mid end">${btn('/stories', 'All stories')}</p></section>${joinUs}` },
+${facts}${quick}${how}
+<section class="sec wrap"><div class="mid"><h2>Stories and updates</h2><p>Our first reports will go here.</p></div><div class="cards feat">${updates.slice(0, 3).map(updateCard).join('')}</div><p class="mid end">${btn('/stories', 'All stories')}</p></section>${joinUs}${partners}` },
   about: { title: 'About Us', desc: 'Who we are, our mission, vision and values, and the people who lead Humanity Accord.', og: 'laugh', body: `${banner('walk', 'About Humanity Accord', 'We’re a humanitarian nonprofit based in Virginia, and our work is meant for people in need wherever they live.')}
 <section class="sec wrap who"><div><h2>Our story</h2><p class="lead">${org.intro}</p><p class="gap">Everything we plan starts with the people it’s for: what they need, what they already have, and what would still be useful after we’ve gone.</p><p class="gap">${tbc('The story of how we began will be added here.')}</p>${btn('/programs', 'See our programs')}</div><div class="duet"><div>${img('laugh', 'A girl laughing with her neighbors')}</div><div>${img('boxes', 'Volunteers handing out food boxes', '(max-width:760px) 50vw, 25vw')}</div></div></section>
 <section class="wrap">${missionVision}</section>

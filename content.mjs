@@ -24,6 +24,7 @@ export const photo = {
   doctor: '1585842378054-ee2e52f94ba2', dentist: '1758205307836-0829c799890b', eye: '1770221797840-8f5a095ad7ae',
   pump: '1751609492149-e93de149a832', mother: '1777804309137-b3c36e5d2487', walk: '1543181077-099f32f30a1c',
   flood: '1661868673189-863ca3d4b438', rubble: '1677233861362-c3aa97f11638', laugh: '1509099863731-ef4bff19e808', smile: '1543689604-6fe8dbcd1f59',
+  meeting: '1779357807569-18d3df9df645', clipboard: '1758599668125-e154250f24bd', carry: '1617817546276-80b86dd60151', pupils: '1791883143730-659fa9d4065b', team: '1758599669406-d5179ccefcb9',
 };
 
 // Home slider. The first headline and message come from the client's brief; the others follow the five programs
@@ -66,6 +67,22 @@ export const initiatives = [
   { id: '1000-children', status: 'planned', title: '1,000 Children. 1,000 Futures.', photo: 'writing', alt: 'A pupil writing in an exercise book', program: 'education',
     text: 'A proposed education campaign to help 1,000 children begin or return to school, and stay there. We are still planning it, so it isn’t raising money yet.',
     facts: [['Location', tbc('To be confirmed')], ['Who it’s for', 'Children out of school or at risk of leaving'], ['Goal', '1,000 children supported in education'], ['Funding needed', tbc('Budget to be approved')]] },
+];
+
+// Home page: how a project runs. These describe what Humanity Accord plans to do, so keep them true
+export const projectSteps = [
+  { photo: 'meeting', alt: 'Women sitting together at a village gathering', title: 'We ask first', text: 'Families, teachers and local leaders tell us what’s needed and what’s already there.' },
+  { photo: 'clipboard', alt: 'A person filling in a form on a clipboard', title: 'We plan it and price it', text: 'Each project gets a place, a goal and a budget, and we publish them before asking for money.' },
+  { photo: 'carry', alt: 'Two men carrying a box of supplies', title: 'We deliver with local partners', text: 'Gifts for a named project are tracked and used for that project. Where we can, we buy locally.' },
+  { photo: 'pupils', alt: 'Two pupils reading their textbooks', title: 'We report back', text: 'You’ll be able to read what was done, what was spent and what we’d do differently.' },
+];
+
+// Home page: ways a company, school or club can help [icon, title, text, link]
+export const partnerWays = [
+  ['heart', 'Sponsor a program', 'Or a single project or event, with clear reporting on how it’s used.', '/get-involved#sponsor'],
+  ['people', 'Volunteer as a team', 'Bring your staff, class or club to pack and hand out supplies.', '/get-involved#partner'],
+  ['bag', 'Give goods or services', 'Medical supplies, books, transport, storage or printing.', '/contact?topic=Donations'],
+  ['match', 'Match your team’s gifts', 'Add to what your people give, and we’ll help with the paperwork.', '/contact?topic=Donations'],
 ];
 
 export const updates = [

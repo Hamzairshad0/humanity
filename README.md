@@ -11,6 +11,7 @@ Built from the client's "Website Structure, Design & Development Brief".
 ## The design
 Modelled on the layout of three charity themes the client's side sent (Donat, Charitious, Volunteer), with our own code, photos and text: small menu with dropdowns, full-width photo hero with centred text, photo cards, a dark band of figures and a volunteer form over a photo. Green, gold, white and cream; Poppins for headings, Open Sans for text.
 - Home slider: `slides` in `content.mjs`. The first slide is the brief's headline, then one per program. We wrote the other five headlines
+- Two home sections go beyond the brief's suggested order: `projectSteps` (how a project runs) and `partnerWays` (for companies, schools and clubs). We wrote both, so the client must approve them
 - The header is see-through over the top photo and turns white after it. When the logo arrives, a white version is needed for the see-through state
 - `stat` in each program is the short form of `need`; change both together
 - `need` in each program is a sourced world figure. Check for a newer one each year, and never mix these with Humanity Accord's own results
@@ -20,7 +21,7 @@ Modelled on the layout of three charity themes the client's side sent (Donat, Ch
 - Official email, public address, social links (the email and address on the site are placeholders; the build stops if they are still there when `preview` is `false`)
 - Legal name, state of incorporation, EIN, federal tax status, fundraising registrations
 - Board names, photos, biographies; founding story
-- Approval of the mission, vision, values, slider headlines, program text, ways to give, the volunteer steps and three draft policies, which we wrote
+- Approval of the mission, vision, values, slider headlines, program text, home "how a project runs" and partner sections, ways to give, the volunteer steps and three draft policies, which we wrote
 - Real photos with permission; current ones are Unsplash stock
 - Location and budget for "1,000 Children. 1,000 Futures."
 

@@ -119,6 +119,14 @@ if (reel) {
   dispatchEvent(new Event('scroll')); // the arrows and bars have just appeared, so work out their fading again
 }
 
+// How a project runs: opening a step changes the photo beside it
+$$('[data-how]').forEach((root) => {
+  const steps = $$('.hlist li', root), pics = $$('.hpics > div', root);
+  const open = (n) => steps.forEach((li, i) => { const on = i === n; li.classList.toggle('on', on); pics[i].classList.toggle('on', on); $('button', li).setAttribute('aria-expanded', on); });
+  steps.forEach((li, i) => $('button', li).addEventListener('click', () => open(i)));
+  open(0);
+});
+
 // World figures count up once when they come into view
 const counts = $$('[data-count]');
 if (counts.length && !still && 'IntersectionObserver' in window) {
