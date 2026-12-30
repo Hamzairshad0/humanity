@@ -9,7 +9,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.con
 // Header: see-through over the top photo, white once the photo has scrolled past
 const over = $('.over') && $('.hero, .banner');
 if (over) {
-  const top = $('.top'), words = $$(':scope > .wrap > *, .ctl button', over), cards = $('.trio');
+  const top = $('.top'), words = $$('.say > *, .bars, .arrows button, .banner > .wrap > *'), cards = $('.trio');
   const draw = () => {
     const h = top.offsetHeight, end = (cards || over).getBoundingClientRect(), line = top.getBoundingClientRect().top + h;
     top.classList.toggle('solid', (cards ? end.top : end.bottom) <= line);
@@ -69,9 +69,10 @@ if (give) {
   const f = give.elements, btn = $('.btn', give), out = $('.result', give);
   const amount = () => f.custom.value.trim() ? Number(f.custom.value.replace(/[$,\s]/g, '')) : Number(f.amount.value);
   const valid = (v) => Number.isFinite(v) && v >= 1 && Math.round(v * 100) === +(v * 100).toFixed(6);
+  const fund = () => { const o = f.fund.selectedOptions[0]; $('[data-fundnote]', give).textContent = o.dataset.note; $$('[data-pic]').forEach((x) => { x.hidden = x.dataset.pic !== o.value; }); };
   const draw = () => { const v = amount(); btn.textContent = valid(v) ? `Donate $${v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 })}${f.freq.value === 'monthly' ? ' a month' : ''}` : 'Donate'; out.textContent = ''; f.custom.removeAttribute('aria-invalid'); };
   f.custom.addEventListener('input', () => { $$('[name=amount]', give).forEach((r) => { r.checked = false; }); if (!f.custom.value.trim()) $$('[name=amount]', give)[1].checked = true; draw(); });
-  give.addEventListener('change', (e) => { if (e.target.name === 'amount') f.custom.value = ''; if (e.target.name !== 'custom') draw(); });
+  give.addEventListener('change', (e) => { if (e.target.name === 'amount') f.custom.value = ''; if (e.target.name === 'fund') fund(); if (e.target.name !== 'custom') draw(); });
   give.addEventListener('submit', (e) => {
     e.preventDefault();
     const ok = valid(amount()); out.classList.toggle('bad', !ok);
@@ -80,7 +81,7 @@ if (give) {
   });
   // Choices carried over from the "Give today" bar, e.g. /donate?freq=monthly&amount=100
   ['freq', 'amount'].forEach((k) => $$(`[name=${k}]`, give).forEach((r) => { if (r.value === query.get(k)) r.checked = true; }));
-  draw();
+  draw(); fund();
 }
 
 // Filter on Stories & Impact
@@ -89,19 +90,33 @@ $$('[data-kinds]').forEach((root) => $$('[data-show]', root).forEach((b) => b.ad
   $$('[data-kind]', root).forEach((c) => { c.hidden = b.dataset.show !== 'All' && c.dataset.kind !== b.dataset.show; });
 })));
 
-// Home photos: change every 6 seconds until someone takes over
+// Home slider: photo and words change together. The bar under the current slide is the timer (7 seconds, in style.css)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const reel = $('[data-show-reel]');
+const reel = $('[data-reel]');
 if (reel) {
-  const pics = $$('figure', reel), pause = $('[data-pause]', reel); let now = 0, timer;
-  const next = () => $('img', pics[(now + 1) % pics.length]); // the slideshow waits until this one has loaded
-  const go = (n) => { pics[now].classList.remove('on'); now = (n + pics.length) % pics.length; pics[now].classList.add('on'); next().loading = 'eager'; };
-  const play = (on) => { clearInterval(timer); timer = on ? setInterval(() => { if (next().complete) go(now + 1); }, 6000) : 0; pause.textContent = on ? 'Pause' : 'Play'; };
-  $('.ctl', reel).hidden = false;
+  const pics = $$('figure', reel), sets = [pics, $$('.say', reel), $$('[data-bar]', reel)], pause = $('[data-pause]', reel); let now = 0;
+  const wrap = (n) => (n + pics.length) % pics.length;
+  const ready = (n) => { const f = pics[wrap(n)], im = $('img', f); f.hidden = false; im.loading = 'eager'; return im; }; // start downloading a photo
+  const go = (n) => {
+    now = wrap(n); ready(now); void pics[now].offsetWidth;
+    sets.forEach((set) => set.forEach((x, i) => x.classList.toggle('on', i === now)));
+    sets[2].forEach((x, i) => (i === now ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')));
+    ready(now + 1);
+  };
+  const play = (on) => { reel.classList.toggle('auto', on); pause.textContent = on ? 'Pause' : 'Play'; };
+  $$('.arrows, .bars', reel).forEach((x) => { x.hidden = false; });
   $$('[data-go]', reel).forEach((b) => b.addEventListener('click', () => { play(false); go(now + Number(b.dataset.go)); }));
-  pause.addEventListener('click', () => play(!timer));
-  next().loading = 'eager';
+  sets[2].forEach((b, i) => {
+    b.addEventListener('click', () => { play(false); go(i); });
+    b.addEventListener('animationend', () => { // wait for the next photo if it is still loading
+      const im = ready(now + 1), from = now, on = () => { if (reel.classList.contains('auto') && now === from) go(now + 1); };
+      if (im.complete) on(); else im.addEventListener('load', on, { once: true });
+    });
+  });
+  pause.addEventListener('click', () => play(!reel.classList.contains('auto')));
+  if (still) pause.hidden = true;
   play(!still);
+  dispatchEvent(new Event('scroll')); // the arrows and bars have just appeared, so work out their fading again
 }
 
 // World figures count up once when they come into view

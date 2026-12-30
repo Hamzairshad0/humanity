@@ -1,6 +1,6 @@
 // All text for the site. Edit here, then run `npm run build`.
 // Rule from the client's brief: no invented numbers, testimonials, projects or tax status.
-// tbc('...') marks something Humanity Accord still has to supply; it is highlighted on the page.
+// tbc('...') marks something Humanity Accord still has to supply. It shows as quiet grey text; search for tbc( to find them all.
 export const tbc = (t) => `<span class="tbc">${t}</span>`;
 
 export const site = 'https://humanityaccord.org';
@@ -25,6 +25,16 @@ export const photo = {
   pump: '1751609492149-e93de149a832', mother: '1777804309137-b3c36e5d2487', walk: '1543181077-099f32f30a1c',
   flood: '1661868673189-863ca3d4b438', rubble: '1677233861362-c3aa97f11638', laugh: '1509099863731-ef4bff19e808', smile: '1543689604-6fe8dbcd1f59',
 };
+
+// Home slider. The first headline and message come from the client's brief; the others follow the five programs
+export const slides = [
+  { photo: 'laugh', alt: 'A girl laughing with her neighbors', title: 'Compassion knows no borders', text: 'Together, we can create opportunities, restore dignity, and bring hope to people who need it most.' },
+  { photo: 'reading', alt: 'A teacher reading to a full classroom', program: 'education', title: 'Every child belongs in school', text: 'Fees, books, distance and hunger keep children out of class. We want to clear the way back in.' },
+  { photo: 'volunteers', alt: 'Volunteers sorting donated food', program: 'nutrition', title: 'No one should go hungry', text: 'Groceries for families this week, and steadier meals in the months ahead.' },
+  { photo: 'doctor', alt: 'A doctor talking with a patient', program: 'healthcare', title: 'Good care, close to home', text: 'Check-ups, maternal care and health information, with local clinics.' },
+  { photo: 'pump', alt: 'Children and a woman at a village hand pump', program: 'poverty-relief', title: 'A fair chance for every family', text: 'Help with urgent needs, then the tools and training to plan further than tomorrow.' },
+  { photo: 'rubble', alt: 'People among buildings destroyed by an earthquake', program: 'humanitarian-relief', title: 'There when disaster strikes', text: 'Food, water and shelter in the first days, and help to rebuild.' },
+];
 
 // stat: the same figure, shortened for the numbers band on the home page
 // need: a sourced world figure (sentence, source, link). These describe the problem, never Humanity Accord's own results
@@ -66,7 +76,8 @@ export const updates = [
   { kind: 'News', photo: 'boxes', title: 'Announcements', text: 'New partners, appointments, events and milestones.' },
 ];
 
-export const values = [['Dignity', 'We ask people what they need, and we describe them the way they’d describe themselves.'], ['Compassion', 'We help because someone needs it. Faith, background and politics don’t come into it.'], ['Integrity', 'If we get something wrong, we say so and put it right.'], ['Openness', 'Our plans, spending and results are published for anyone to read.']];
+// [value, meaning, icon]
+export const values = [['Dignity', 'We ask people what they need, and we describe them the way they’d describe themselves.', 'people'], ['Compassion', 'We help because someone needs it. Faith, background and politics don’t come into it.', 'heart'], ['Integrity', 'If we get something wrong, we say so and put it right.', 'shield'], ['Openness', 'Our plans, spending and results are published for anyone to read.', 'eye']];
 
 export const board = [['Board Chair'], ['Vice Chair'], ['Secretary'], ['Treasurer']]; // when known: ['Board Chair', 'Full Name', 'Short biography', '/img/name.jpg']
 
