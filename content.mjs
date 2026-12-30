@@ -24,7 +24,7 @@ export const photo = {
   doctor: '1585842378054-ee2e52f94ba2', dentist: '1758205307836-0829c799890b', eye: '1770221797840-8f5a095ad7ae',
   pump: '1751609492149-e93de149a832', mother: '1777804309137-b3c36e5d2487', walk: '1543181077-099f32f30a1c',
   flood: '1661868673189-863ca3d4b438', rubble: '1677233861362-c3aa97f11638', laugh: '1509099863731-ef4bff19e808', smile: '1543689604-6fe8dbcd1f59',
-  meeting: '1779357807569-18d3df9df645', clipboard: '1758599668125-e154250f24bd', carry: '1617817546276-80b86dd60151', pupils: '1791883143730-659fa9d4065b', team: '1758599669406-d5179ccefcb9',
+  meeting: '1779357807569-18d3df9df645', clipboard: '1758599668125-e154250f24bd', carry: '1617817546276-80b86dd60151', pupils: '1791883143730-659fa9d4065b',
 };
 
 // Home slider. The first headline and message come from the client's brief; the others follow the five programs
@@ -77,20 +77,23 @@ export const projectSteps = [
   { photo: 'pupils', alt: 'Two pupils reading their textbooks', title: 'We report back', text: 'You’ll be able to read what was done, what was spent and what we’d do differently.' },
 ];
 
-// Home page: ways a company, school or club can help [icon, title, text, link]
-export const partnerWays = [
-  ['heart', 'Sponsor a program', 'Or a single project or event, with clear reporting on how it’s used.', '/get-involved#sponsor'],
-  ['people', 'Volunteer as a team', 'Bring your staff, class or club to pack and hand out supplies.', '/get-involved#partner'],
-  ['bag', 'Give goods or services', 'Medical supplies, books, transport, storage or printing.', '/contact?topic=Donations'],
-  ['match', 'Match your team’s gifts', 'Add to what your people give, and we’ll help with the paperwork.', '/contact?topic=Donations'],
-];
-
+// Story types: each has a card on Home and Stories, and its own page at /stories/<id>. Nothing real is published yet
 export const updates = [
-  { kind: 'Beneficiary stories', photo: 'smile', title: 'People’s own accounts', text: 'Told with consent, and with names changed when someone asks.' },
-  { kind: 'Field reports', photo: 'pump', title: 'What our teams see', text: 'What was delivered, what it cost and what we would do differently.' },
-  { kind: 'Project updates', photo: 'lesson', title: 'Progress on each initiative', text: 'Regular notes from start to finish, including delays.' },
-  { kind: 'Photos and video', photo: 'volunteers', title: 'Pictures from each project', text: 'Only images we have permission to share.' },
-  { kind: 'News', photo: 'boxes', title: 'Announcements', text: 'New partners, appointments, events and milestones.' },
+  { id: 'beneficiary-stories', kind: 'Beneficiary stories', photo: 'smile', wide: 'laugh', alt: 'Children smiling at the camera', title: 'People’s own accounts', text: 'Told with consent, and with names changed when someone asks.',
+    body: 'Stories from the people our projects are for: what life was like before, what changed, and what is still hard.',
+    points: ['The person’s own words, with no made-up quotes', 'Names changed whenever someone asks', 'A parent or guardian’s agreement for every child'], first: 'The first stories will appear here once our first projects report back.', next: ['/programs', 'See our programs'] },
+  { id: 'field-reports', kind: 'Field reports', photo: 'pump', wide: 'mother', alt: 'Children and a woman at a village hand pump', title: 'What our teams see', text: 'What was delivered, what it cost and what we would do differently.',
+    body: 'Short reports from the places where we work, so you can see how a project went and not only how it was planned.',
+    points: ['What was delivered, and how many people it reached', 'What it cost', 'What went wrong, and what we’d do differently'], first: 'The first report will appear here once our first project is under way.', next: ['/programs', 'See our programs'] },
+  { id: 'project-updates', kind: 'Project updates', photo: 'lesson', wide: 'writing', alt: 'A teacher speaking to his class', title: 'Progress on each initiative', text: 'Regular notes from start to finish, including delays.',
+    body: 'Notes on each initiative, from the first plan to the final report, so you can follow a project you care about.',
+    points: ['What stage the project has reached', 'How much has been raised and spent', 'Any delays, and the reasons for them'], first: 'Updates will start here when our first initiative opens.', next: ['/initiatives', 'See our initiatives'] },
+  { id: 'photos-and-video', kind: 'Photos and video', photo: 'volunteers', wide: 'packing', alt: 'Volunteers sorting donated food', title: 'Pictures from each project', text: 'Only images we have permission to share.',
+    body: 'Pictures and short films from our projects, so you can see the work for yourself.',
+    points: ['Only images we have permission to share', 'No staged scenes', 'Nothing that could put someone at risk'], first: 'The first pictures will appear here once our first project is under way.', next: ['/get-involved', 'Get involved'] },
+  { id: 'news', kind: 'News', photo: 'boxes', wide: 'pantry', alt: 'Volunteers handing out food boxes', title: 'Announcements', text: 'New partners, appointments, events and milestones.',
+    body: 'What’s happening at Humanity Accord, from new partners to events you can join.',
+    points: ['New partnerships', 'Board and staff appointments', 'Events you can join', 'Milestones in our projects'], first: 'Our first announcement will appear here.', next: ['/get-involved', 'Get involved'] },
 ];
 
 // [value, meaning, icon]
