@@ -79,7 +79,7 @@ export const projectSteps = [
 
 // Story types: each has a card on Home and Stories, and its own page at /stories/<id>. Nothing real is published yet
 export const updates = [
-  { id: 'beneficiary-stories', kind: 'Beneficiary stories', photo: 'smile', wide: 'laugh', alt: 'Children smiling at the camera', title: 'People’s own accounts', text: 'Told with consent, and with names changed when someone asks.',
+  { id: 'beneficiary-stories', kind: 'Beneficiary stories', photo: 'smile', wide: 'walk', alt: 'Children smiling at the camera', title: 'People’s own accounts', text: 'Told with consent, and with names changed when someone asks.',
     body: 'Stories from the people our projects are for: what life was like before, what changed, and what is still hard.',
     points: ['The person’s own words, with no made-up quotes', 'Names changed whenever someone asks', 'A parent or guardian’s agreement for every child'], first: 'The first stories will appear here once our first projects report back.', next: ['/programs', 'See our programs'] },
   { id: 'field-reports', kind: 'Field reports', photo: 'pump', wide: 'mother', alt: 'Children and a woman at a village hand pump', title: 'What our teams see', text: 'What was delivered, what it cost and what we would do differently.',
